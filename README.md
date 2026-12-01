@@ -74,6 +74,63 @@ git clone https://github.com/TailAdmin/free-nextjs-admin-dashboard.git
    yarn dev
    ```
 
+## Base de datos (PostgreSQL + Prisma)
+
+El proyecto usa PostgreSQL y Prisma ORM 7. Antes de arrancar la app, configura la conexión:
+
+1. Copia el archivo de ejemplo (PowerShell):
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Reemplaza `change_me` en `.env` por tu contraseña local o la que definas para el contenedor.
+
+2. Levanta PostgreSQL. Puedes usar el servicio local o el contenedor de desarrollo.
+
+   **Opción A — PostgreSQL local** (servicio en `localhost:5432`):
+
+   ```powershell
+   Get-Service postgresql*
+   Start-Service postgresql-x64-18
+   ```
+
+   Deja `DATABASE_URL` apuntando a `localhost:5432` con tu contraseña local.
+
+   **Opción B — Docker Compose** (requiere Docker Desktop):
+
+   ```powershell
+   docker compose up -d
+   ```
+
+   El contenedor publica el puerto **5433** por defecto para no chocar con PostgreSQL nativo en 5432. Para que Prisma use el contenedor, cambia `DATABASE_URL` en `.env` a `postgresql://postgres:change_me@localhost:5433/cym_dev?schema=public`, usando la misma contraseña que `POSTGRES_PASSWORD` y el mismo puerto que `POSTGRES_PORT`.
+
+   Si necesitas otro puerto:
+
+   ```powershell
+   $env:POSTGRES_PORT = "5434"
+   docker compose up -d
+   ```
+
+   En ese caso, actualiza también `DATABASE_URL` al puerto elegido.
+
+3. Genera el cliente y aplica las migraciones:
+
+   ```powershell
+   npm run db:generate
+   npm run db:migrate
+   ```
+
+   `prisma generate` no necesita una conexión activa; `db:migrate` y `db:studio` sí requieren `DATABASE_URL`. `npm run build` ejecuta `prisma generate` automáticamente mediante `prebuild`.
+
+4. Abre Prisma Studio:
+
+   ```powershell
+   npm run db:studio
+   ```
+
+Variables disponibles en `.env` (ver `.env.example`): `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`.
+
 ## Components
 
 TailAdmin is a pre-designed starting point for building a web-based dashboard using Next.js and Tailwind CSS. The template includes:

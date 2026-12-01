@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:18
+    container_name: cym-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-cym_dev}
+    ports:
+      # 5433 por defecto para no chocar con PostgreSQL nativo en 5432.
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      # En PostgreSQL 18+ el volumen debe montarse en /var/lib/postgresql.
+      - cym_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-cym_dev}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  cym_postgres_data:
