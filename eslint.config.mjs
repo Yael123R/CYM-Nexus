@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored/generated static assets (e.g. maplibre bundle) are not project source.
+    "public/**",
   ]),
   {
     ignores: [

@@ -1,7 +1,12 @@
 "use client";
 
 import type React from "react";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
 
 type ThemeMode = "light" | "dark" | "auto";
 type ResolvedTheme = "light" | "dark";
@@ -15,71 +20,114 @@ type ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const THEME_MODE_STORAGE_KEY = "theme-mode";
+const LEGACY_THEME_STORAGE_KEY = "theme";
+const SYSTEM_THEME_QUERY = "(prefers-color-scheme: dark)";
+const DEFAULT_THEME_MODE: ThemeMode = "light";
+const DEFAULT_RESOLVED_THEME: ResolvedTheme = "light";
+
+const themeModeListeners = new Set<() => void>();
+let cachedThemeMode: ThemeMode | null = null;
+
+function readStoredThemeMode(): ThemeMode {
+  if (typeof window === "undefined") {
+    return DEFAULT_THEME_MODE;
+  }
+
+  const savedMode = localStorage.getItem(
+    THEME_MODE_STORAGE_KEY,
+  ) as ThemeMode | null;
+  const legacySavedTheme = localStorage.getItem(
+    LEGACY_THEME_STORAGE_KEY,
+  ) as ResolvedTheme | null;
+
+  return savedMode ?? (legacySavedTheme as ThemeMode | null) ?? DEFAULT_THEME_MODE;
+}
+
+function getThemeModeSnapshot(): ThemeMode {
+  if (cachedThemeMode === null) {
+    cachedThemeMode = readStoredThemeMode();
+  }
+  return cachedThemeMode;
+}
+
+function getThemeModeServerSnapshot(): ThemeMode {
+  return DEFAULT_THEME_MODE;
+}
+
+function subscribeToThemeMode(listener: () => void): () => void {
+  const onStorage = () => {
+    cachedThemeMode = readStoredThemeMode();
+    listener();
+  };
+
+  themeModeListeners.add(listener);
+  window.addEventListener("storage", onStorage);
+
+  return () => {
+    themeModeListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function setStoredThemeMode(mode: ThemeMode) {
+  cachedThemeMode = mode;
+  localStorage.setItem(THEME_MODE_STORAGE_KEY, mode);
+  themeModeListeners.forEach((listener) => listener());
+}
+
+function getSystemThemeSnapshot(): ResolvedTheme {
+  return window.matchMedia(SYSTEM_THEME_QUERY).matches ? "dark" : "light";
+}
+
+function getSystemThemeServerSnapshot(): ResolvedTheme {
+  return DEFAULT_RESOLVED_THEME;
+}
+
+function subscribeToSystemTheme(listener: () => void): () => void {
+  const mediaQuery = window.matchMedia(SYSTEM_THEME_QUERY);
+  mediaQuery.addEventListener("change", listener);
+  return () => mediaQuery.removeEventListener("change", listener);
+}
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>("light");
-  const [theme, setTheme] = useState<ResolvedTheme>("light");
-  const [isInitialized, setIsInitialized] = useState(false);
+  const themeMode = useSyncExternalStore(
+    subscribeToThemeMode,
+    getThemeModeSnapshot,
+    getThemeModeServerSnapshot,
+  );
+  const systemTheme = useSyncExternalStore(
+    subscribeToSystemTheme,
+    getSystemThemeSnapshot,
+    getSystemThemeServerSnapshot,
+  );
+
+  const theme: ResolvedTheme = themeMode === "auto" ? systemTheme : themeMode;
 
   useEffect(() => {
-    // This code will only run on the client side
-    const savedMode = localStorage.getItem("theme-mode") as ThemeMode | null;
-    const legacySavedTheme = localStorage.getItem(
-      "theme",
-    ) as ResolvedTheme | null;
-    const initialMode = savedMode || (legacySavedTheme as ThemeMode) || "light";
-
-    setThemeModeState(initialMode);
-    setIsInitialized(true);
-  }, []);
+    localStorage.setItem(THEME_MODE_STORAGE_KEY, themeMode);
+  }, [themeMode]);
 
   useEffect(() => {
-    if (!isInitialized) return;
+    localStorage.setItem(LEGACY_THEME_STORAGE_KEY, theme);
 
-    localStorage.setItem("theme-mode", themeMode);
-
-    if (themeMode === "auto") {
-      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-      const handleChange = () => {
-        const resolved = mediaQuery.matches ? "dark" : "light";
-        setTheme(resolved);
-      };
-
-      handleChange();
-
-      mediaQuery.addEventListener("change", handleChange);
-      return () => {
-        mediaQuery.removeEventListener("change", handleChange);
-      };
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+      document.documentElement.setAttribute("data-color-scheme", "dark");
     } else {
-      setTheme(themeMode as ResolvedTheme);
+      document.documentElement.classList.remove("dark");
+      document.documentElement.setAttribute("data-color-scheme", "light");
     }
-  }, [themeMode, isInitialized]);
-
-  useEffect(() => {
-    if (isInitialized) {
-      localStorage.setItem("theme", theme);
-      if (theme === "dark") {
-        document.documentElement.classList.add("dark");
-        document.documentElement.setAttribute("data-color-scheme", "dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-        document.documentElement.setAttribute("data-color-scheme", "light");
-      }
-    }
-  }, [theme, isInitialized]);
+  }, [theme]);
 
   const setThemeMode = (mode: ThemeMode) => {
-    setThemeModeState(mode);
+    setStoredThemeMode(mode);
   };
 
   const toggleTheme = () => {
-    setThemeModeState((prevMode) => {
-      const currentResolved = theme;
-      return currentResolved === "light" ? "dark" : "light";
-    });
+    setStoredThemeMode(theme === "light" ? "dark" : "light");
   };
 
   return (

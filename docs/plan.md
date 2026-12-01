@@ -11,7 +11,7 @@ Todas las historias inician en `pendiente`.
 
 | Código | Historia | Alcance | Estado |
 | --- | --- | --- | --- |
-| HU-01 | Base con TailAdmin | Preparar la plantilla TailAdmin Free (Base UI + cva) como base del proyecto. | pendiente |
+| HU-01 | Base con TailAdmin | Preparar la plantilla TailAdmin Free (Base UI + cva) como base del proyecto. | completada |
 | HU-02 | PostgreSQL y Prisma | Configurar persistencia con PostgreSQL y Prisma ORM. | pendiente |
 | HU-03 | Portal público y panel administrativo con login (Better Auth) | Separar las experiencias `(portal)` y `(admin)`; login del personal con Better Auth (plugin Admin, sujeto a verificar su implementación). | pendiente |
 | HU-04 | Identidad visual CYM | Aplicar la identidad visual de CYM (rojo corporativo, azul marino, gris azulado) y tokens de estado. | pendiente |
