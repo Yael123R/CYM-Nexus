@@ -1,0 +1,86 @@
+# Plan del proyecto — Sistema de Servicio Técnico y Garantías (CYM Computadoras)
+
+Roadmap por fases para "CYM Computadoras e Ingeniería SAC" (taller en Trujillo, Perú).
+
+Estados posibles de una historia: `pendiente`, `en curso`, `completada`.
+Todas las historias inician en `pendiente`.
+
+> **Nota:** las fases 3 (Servicio Técnico) y 4 (Garantías RMA) **no se modelarán hasta cerrar los puntos 1 a 5 con CYM** (ver *Preguntas abiertas con CYM*). No se deben inventar estados, reglas de negocio, importes ni permisos.
+
+## Fase 0 — Fundación
+
+| Código | Historia | Alcance | Estado |
+| --- | --- | --- | --- |
+| HU-01 | Base con TailAdmin | Preparar la plantilla TailAdmin Free (Base UI + cva) como base del proyecto. | pendiente |
+| HU-02 | PostgreSQL y Prisma | Configurar persistencia con PostgreSQL y Prisma ORM. | pendiente |
+| HU-03 | Portal público y panel administrativo con login (Better Auth) | Separar las experiencias `(portal)` y `(admin)`; login del personal con Better Auth (plugin Admin, sujeto a verificar su implementación). | pendiente |
+| HU-04 | Identidad visual CYM | Aplicar la identidad visual de CYM (rojo corporativo, azul marino, gris azulado) y tokens de estado. | pendiente |
+
+## Fase 1 — Recepción
+
+| Código | Historia | Alcance | Estado |
+| --- | --- | --- | --- |
+| HU-05 | Modelo de orden con correlativo y token de seguimiento | Correlativo visible + token aleatorio único con hash SHA-256, revocable y regenerable. | pendiente |
+| Por asignar | Nueva orden | Registro de recepción de equipos/componentes. | pendiente |
+| Por asignar | Lista de órdenes | Listado y consulta interna de órdenes. | pendiente |
+| Por asignar | Comprobante imprimible con QR | Comprobante de recepción con QR de seguimiento. | pendiente |
+
+## Fase 2 — Portal cliente
+
+| Código | Historia | Alcance | Estado |
+| --- | --- | --- | --- |
+| Por asignar | Consulta por token/QR | Acceso público al seguimiento mediante token o QR. | pendiente |
+| Por asignar | Componente Stepper para Servicio Técnico | Línea de tiempo del avance de la orden. | pendiente |
+| Por asignar | Tarjeta "¿Qué sigue?" | Indicación del siguiente paso para el cliente. | pendiente |
+
+## Fase 3 — Servicio Técnico
+
+> No modelar todavía: depende de cerrar los puntos 1 a 5 con CYM.
+
+| Código | Historia | Estado |
+| --- | --- | --- |
+| Por asignar | Diagnóstico | pendiente |
+| Por asignar | Cotización | pendiente |
+| Por asignar | Reparación | pendiente |
+| Por asignar | Liquidación | pendiente |
+| Por asignar | Entrega | pendiente |
+| Por asignar | Reingreso | pendiente |
+
+## Fase 4 — Garantías RMA
+
+> No modelar todavía: depende de cerrar los puntos 1 a 5 con CYM.
+
+| Código | Historia | Estado |
+| --- | --- | --- |
+| Por asignar | Validación | pendiente |
+| Por asignar | Evaluación | pendiente |
+| Por asignar | STA | pendiente |
+| Por asignar | Resoluciones | pendiente |
+| Por asignar | Nota de crédito | pendiente |
+
+## Fase 5 — Caja y operación
+
+| Código | Historia | Alcance | Estado |
+| --- | --- | --- | --- |
+| Por asignar | Caja | Liquidación en caja. | pendiente |
+| Por asignar | WhatsApp | Notificaciones/comunicación por WhatsApp. | pendiente |
+| Por asignar | Dashboard | Panel de indicadores operativos. | pendiente |
+| Por asignar | Configuración | Configuración del sistema. | pendiente |
+
+## Preguntas abiertas con CYM
+
+1. Cómo se marca un reingreso (el formulario solo tiene Servicio o Garantía).
+2. Faltan estados RMA entre `ENVIADO_A_STA` y `LISTO_ENTREGA_GARANTIA`.
+3. Qué pasa después de `CERRADO_NOTA_CREDITO`.
+4. Si una garantía derivada a Servicio conserva el número de orden y a qué estado entra.
+5. Si el cliente aprueba la cotización en el portal o por WhatsApp, y si elige una opción de repuestos o aprueba en bloque.
+6. "Sin solución" no tiene código de estado propio.
+7. Qué pasa si en un servicio directo el hardware no está operativo.
+8. Valores de tarifa mínima de diagnóstico, monto administrativo y almacenaje.
+9. Si el comprobante fiscal se emite dentro del sistema o fuera.
+10. Si el portal pedirá verificación adicional al token.
+11. Matriz de permisos por rol.
+12. Estados de almacenaje y abandono (30 y 90 días).
+13. Cómo se registra la excepción de plazo consultada al STA.
+
+**Las fases 3 y 4 no se modelarán hasta cerrar los puntos 1 a 5 con CYM.**

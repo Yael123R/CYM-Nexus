@@ -94,3 +94,61 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Contexto del proyecto
+
+Sistema de Servicio Técnico y Garantías (RMA) para **CYM Computadoras e Ingeniería SAC**, taller en Trujillo, Perú. El repositorio real es **TailAdmin Free** (`TailAdmin/free-nextjs-admin-dashboard`), cuyos componentes se basan en **Base UI + cva**. **No es NextAdmin ni TailGrids UI**: no migres ni sustituyas la biblioteca de componentes; aprovecha primero los componentes existentes. La plantilla contiene páginas de demostración y mocks que se adaptarán o reemplazarán progresivamente; no elimines páginas hasta tener identificado su reemplazo.
+
+### Dos experiencias
+
+- **Portal público:** seguimiento de órdenes para clientes, sin cuentas ni contraseñas. Se accede con un QR único por orden o un enlace privado con token aleatorio. Muestra un Stepper con el avance de la orden.
+- **Panel administrativo:** acceso del personal mediante login con Better Auth. Roles previstos: `administracion`, `recepcion`, `tecnico`, `caja` y `logistica`.
+
+### Stack objetivo
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, TailAdmin Free (Base UI + cva), PostgreSQL + Prisma, Better Auth con plugin Admin (sujeto a verificar su implementación), Zod y TanStack Table.
+
+### Arquitectura objetivo
+
+- Route groups `(portal)` y `(admin)`, con layouts independientes.
+- Lecturas mediante Server Components; escrituras mediante Server Actions.
+- Verificación de sesión y permisos en el servidor, no únicamente en `proxy.ts`.
+- Persistencia con PostgreSQL y Prisma.
+- No confundas funcionalidades planificadas con funcionalidades ya implementadas.
+
+### Dominio
+
+Dos caminos principales: **Servicio Técnico** y **Garantía (RMA)**. Una garantía puede derivarse a Servicio Técnico. Cada camino tiene sus propios estados. Los estados y reglas de las fases 3 y 4 no se modelan todavía porque hay preguntas pendientes de validar con CYM. No inventes reglas de negocio, estados, importes ni permisos; lo faltante se registra como pregunta abierta.
+
+### Seguridad del seguimiento público (no negociable)
+
+- El correlativo (`000001`, etc.) es únicamente un identificador visible. Nunca se consulta una orden usando solo el correlativo.
+- La credencial de acceso es un token aleatorio generado con `crypto.randomBytes(32)` y codificado en base64url.
+- Cada orden tiene un token único. En la base de datos se almacena únicamente su hash SHA-256.
+- El token debe poder revocarse y regenerarse; al regenerarlo, el anterior queda invalidado.
+- El portal muestra solo información expresamente autorizada. Nunca expone DNI, correo electrónico ni información interna.
+- La respuesta es idéntica para tokens inexistentes, revocados o inválidos.
+- Los tokens nunca deben registrarse en logs.
+
+### Convenciones
+
+- Interfaz en español de Perú (`es-PE`).
+- Moneda: `S/ 120.00`. Fechas: `dd/mm/aaaa`.
+- Conventional Commits: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`.
+- Entorno de desarrollo: Windows con PowerShell; los comandos deben funcionar en PowerShell.
+- Antes de dar una tarea por terminada, verificar `npm run lint` y `npm run build` sin errores, con evidencia.
+
+## Flujo de trabajo
+
+1. Al iniciar una sesión, lee `docs/progress.md` y la historia asignada en `docs/stories/`. Consulta `docs/plan.md` cuando sea necesario para comprender el alcance y las dependencias.
+2. Implementa únicamente la historia asignada. No adelantes otras historias.
+3. Al terminar:
+   - Verifica los criterios de aceptación.
+   - Presenta evidencia de las pruebas ejecutadas.
+   - Marca la historia como completada en su archivo únicamente después de verificarla y recibir autorización humana.
+   - Agrega a `docs/progress.md` un resumen de máximo 10 líneas: qué se hizo, archivos clave, decisiones, desviaciones o TODO.
+   - Actualiza el estado en `docs/plan.md`.
+4. No modifiques `AGENTS.md` ni cambies el alcance de `docs/plan.md` sin autorización.
+5. Si algo contradice los documentos o falta información, no lo resuelvas por tu cuenta: anótalo como pregunta abierta en `docs/plan.md`.
+6. Nunca guardes secretos (claves, tokens, `DATABASE_URL` reales) en la documentación.
+7. Un commit por historia que incluya el código y la actualización de `progress.md`.
