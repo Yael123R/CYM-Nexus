@@ -7,9 +7,8 @@ import StatisticsChart from "@/components/main/dashboard/ecommerce/statistics-ch
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title:
-    "Next.js E-commerce Dashboard | TailAdmin - Next.js Dashboard Template",
-  description: "This is Next.js Home for TailAdmin Dashboard Template",
+  title: "Panel administrativo | CYM",
+  description: "Panel administrativo de CYM Computadoras e Ingeniería.",
 };
 
 export default function Ecommerce() {

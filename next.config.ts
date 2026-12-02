@@ -28,11 +28,56 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async headers() {
+    const portalHeaders = [
+      {
+        key: "Referrer-Policy",
+        value: "no-referrer",
+      },
+      {
+        key: "Cache-Control",
+        value: "no-store",
+      },
+      {
+        key: "X-Robots-Tag",
+        value: "noindex, nofollow",
+      },
+    ];
+
+    return [
+      {
+        source: "/",
+        headers: portalHeaders,
+      },
+      {
+        source: "/s/:path*",
+        headers: portalHeaders,
+      },
+      {
+        source: "/:locale(en|ar|es|de)",
+        headers: portalHeaders,
+      },
+      {
+        source: "/:locale(en|ar|es|de)/s/:path*",
+        headers: portalHeaders,
+      },
+    ];
+  },
   redirects() {
     return [
       {
+        source: "/signin",
+        destination: "/admin/login",
+        permanent: false,
+      },
+      {
+        source: "/signup",
+        destination: "/admin/login",
+        permanent: false,
+      },
+      {
         source: "/buttons-group",
-        destination: "/buttons",
+        destination: "/admin/buttons",
         permanent: true,
       },
       {

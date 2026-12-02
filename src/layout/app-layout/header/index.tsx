@@ -63,7 +63,7 @@ export default function AppHeader() {
             )}
           </Button>
 
-          <Link href="/" className="xl:hidden">
+          <Link href="/admin" className="xl:hidden">
             <Image
               width={154}
               height={32}

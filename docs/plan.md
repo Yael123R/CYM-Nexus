@@ -14,7 +14,7 @@ Todas las historias inician en `pendiente`.
 | HU-01 | Base con TailAdmin | Preparar la plantilla TailAdmin Free (Base UI + cva) como base del proyecto. | completada |
 | HU-02 | PostgreSQL y Prisma | Configurar persistencia con PostgreSQL y Prisma ORM. | completada |
 | HU-03a | Login del personal con Better Auth | Panel administrativo con login por correo y contraseña, roles de personal, sesión/rol verificados en el servidor, logout y seed inicial. Incluye `/admin/login` y una página provisional `/admin`. No incluye la protección global de rutas. | completada |
-| HU-03b | Protección global del panel administrativo | Verificar sesión y rol en el servidor para las rutas administrativas y cubrir el endpoint directo de Better Auth, que hoy no aplica la validación de rol de la Server Action. Redirigir o denegar el acceso sin sesión o con rol no permitido. | pendiente |
+| HU-03b | Protección global del panel administrativo | Verificar sesión y rol en el servidor para las rutas administrativas y cubrir el endpoint directo de Better Auth, que hoy no aplica la validación de rol de la Server Action. Redirigir o denegar el acceso sin sesión o con rol no permitido. | completada |
 | HU-04 | Identidad visual CYM | Aplicar la identidad visual de CYM (rojo corporativo, azul marino, gris azulado) y tokens de estado. | pendiente |
 
 ## Fase 1 — Recepción

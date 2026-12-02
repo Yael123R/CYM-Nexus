@@ -22,7 +22,7 @@
       "pro": "pro"
     },
     "items": {
-      "dashboard": "Dashboard",
+      "dashboard": "Panel",
       "ecommerceHome": "Ecommerce",
       "analytics": "Analytics",
       "marketing": "Marketing",
@@ -149,6 +149,41 @@
     "language": "Language",
     "signOut": "Cerrar sesión",
     "signingOut": "Cerrando sesión..."
+  },
+  "portal": {
+    "brand": "CYM",
+    "brandName": "CYM Computadoras e Ingeniería",
+    "home": {
+      "badge": "Seguimiento de órdenes",
+      "title": "Sigue el avance de tu orden",
+      "description": "Escanea el QR de tu comprobante o abre el enlace que te enviamos por WhatsApp.",
+      "privateNote": "No necesitas crear una cuenta. Por seguridad, no compartas tu enlace de seguimiento.",
+      "whatsapp": "Consultar por WhatsApp",
+      "stepsTitle": "¿Cómo funciona?",
+      "step1Title": "Escanea el QR",
+      "step1Description": "Está en el comprobante que te entregamos en recepción.",
+      "step2Title": "Abre el enlace",
+      "step2Description": "También puedes usar el enlace privado que enviamos por WhatsApp.",
+      "step3Title": "Revisa el avance",
+      "step3Description": "Consulta el estado de tu servicio sin compartir datos personales.",
+      "helpTitle": "¿Tienes dudas?",
+      "helpDescription": "Si no encuentras tu QR o enlace, escríbenos y te ayudamos."
+    },
+    "tracking": {
+      "title": "No encontramos este seguimiento",
+      "description": "El enlace puede estar incompleto o ya no estar disponible. Si necesitas ayuda, contáctanos por WhatsApp.",
+      "backHome": "Volver al inicio",
+      "whatsapp": "Escribir por WhatsApp"
+    },
+    "footer": {
+      "addressLabel": "Dirección",
+      "address": "Avenida España 2642 - Trujillo",
+      "hoursLabel": "Horario",
+      "hours": "Consulta el horario por WhatsApp",
+      "whatsappLabel": "WhatsApp",
+      "whatsapp": "959 378 700",
+      "copyright": "CYM Computadoras e Ingeniería SAC"
+    }
   },
   "adminAuth": {
     "login": {

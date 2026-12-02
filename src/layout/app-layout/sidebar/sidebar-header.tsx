@@ -15,7 +15,7 @@ export default function AppSidebarHeader({
   return (
     <SidebarHeader className="px-5 pt-5 pb-8">
       <Link
-        href="/"
+        href="/admin"
         className={cn(
           "flex items-center",
           !showContent ? "justify-center" : "justify-start",
