@@ -39,7 +39,7 @@ export default async function RootLayout({
   const rtl = isRtl(locale as Locale);
 
   return (
-    <html lang={locale} dir={rtl ? "rtl" : "ltr"}>
+    <html lang="es" dir={rtl ? "rtl" : "ltr"}>
       <body
         className={cn("relative isolate dark:bg-gray-900", outfit.className)}
       >

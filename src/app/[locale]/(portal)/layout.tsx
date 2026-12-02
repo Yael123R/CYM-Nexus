@@ -1,3 +1,4 @@
+import CymBrand from "@/components/common/cym-brand";
 import { ClockIcon, MapIcon, WhatsappIcon } from "@/icons";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
@@ -27,16 +28,11 @@ export default async function PortalLayout({
   const year = new Date().getFullYear();
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100">
+    <div className="flex min-h-screen flex-col bg-cym-slate text-gray-800 dark:bg-gray-950 dark:text-gray-100">
       <header className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-brand-500 text-sm font-bold text-white shadow-theme-sm">
-              CYM
-            </span>
-            <span className="hidden text-sm font-semibold sm:block">
-              {t("brandName")}
-            </span>
+          <Link href="/" aria-label={t("brandName")} className="flex items-center">
+            <CymBrand nameClassName="hidden sm:block" size="sm" />
           </Link>
 
           <a

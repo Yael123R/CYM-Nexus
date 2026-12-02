@@ -1,5 +1,6 @@
 "use client";
 
+import CymBrand from "@/components/common/cym-brand";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -16,7 +17,6 @@ import ThemeToggleButton from "@/layout/header/theme-toggler";
 import UserDropdown from "@/layout/header/user-dropdown";
 import { cn } from "@/utils";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 export default function AppHeader() {
@@ -64,20 +64,7 @@ export default function AppHeader() {
           </Button>
 
           <Link href="/admin" className="xl:hidden">
-            <Image
-              width={154}
-              height={32}
-              className="dark:hidden"
-              src="/images/logo/logo.svg"
-              alt="Logo"
-            />
-            <Image
-              width={154}
-              height={32}
-              className="hidden dark:block"
-              src="/images/logo/logo-dark.svg"
-              alt="Logo"
-            />
+            <CymBrand nameClassName="hidden sm:block" size="sm" />
           </Link>
 
           <Button
