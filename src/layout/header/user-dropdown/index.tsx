@@ -23,10 +23,11 @@ import {
   LogOutIcon,
   UserCircleIcon,
 } from "@/icons";
+import { signOutAction } from "@/lib/auth-actions";
 import { cn } from "@/utils";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 export default function UserDropdown() {
   const t = useTranslations("userDropdown");
@@ -34,12 +35,21 @@ export default function UserDropdown() {
   const router = useRouter();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [isSigningOut, startSignOut] = useTransition();
 
   const currentLang = getLanguage(locale);
   const CurrentFlagIcon = currentLang.FlagIcon;
 
   const handleSelectLanguage = (id: Locale) => {
     router.replace(pathname, { locale: id });
+  };
+
+  const handleSignOut = () => {
+    setIsOpen(false);
+
+    startSignOut(async () => {
+      await signOutAction();
+    });
   };
 
   return (
@@ -155,10 +165,11 @@ export default function UserDropdown() {
 
         <DropdownMenuItem
           variant="destructive"
-          render={<Link href="/signin" />}
+          disabled={isSigningOut}
+          onClick={handleSignOut}
         >
           <LogOutIcon />
-          {t("signOut")}
+          {isSigningOut ? t("signingOut") : t("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

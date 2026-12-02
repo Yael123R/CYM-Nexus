@@ -147,7 +147,39 @@
     "accountSettings": "Account settings",
     "support": "Support",
     "language": "Language",
-    "signOut": "Sign out"
+    "signOut": "Cerrar sesión",
+    "signingOut": "Cerrando sesión..."
+  },
+  "adminAuth": {
+    "login": {
+      "back": "Volver al inicio",
+      "title": "Iniciar sesión",
+      "description": "Ingresa con tu cuenta del panel administrativo de CYM.",
+      "email": "Correo electrónico",
+      "emailPlaceholder": "usuario@cym.com.pe",
+      "password": "Contraseña",
+      "passwordPlaceholder": "Ingresa tu contraseña",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "remember": "Mantener sesión iniciada",
+      "submit": "Ingresar",
+      "submitting": "Ingresando...",
+      "errors": {
+        "invalidCredentials": "Correo o contraseña incorrectos",
+        "invalidRole": "Tu cuenta no tiene un rol habilitado para el panel administrativo.",
+        "unexpected": "No se pudo iniciar sesión. Inténtalo nuevamente."
+      }
+    },
+    "admin": {
+      "title": "Panel administrativo",
+      "welcome": "Bienvenido, {name}",
+      "role": "Rol: {role}",
+      "noSession": "No has iniciado sesión.",
+      "noSessionDescription": "Ingresa con tu cuenta para acceder al panel administrativo.",
+      "goToLogin": "Ir al inicio de sesión",
+      "invalidRole": "Tu cuenta no tiene un rol habilitado para el panel administrativo.",
+      "signOut": "Cerrar sesión"
+    }
   },
   "ecommerce": {
     "title": "E-commerce Dashboard",

@@ -131,6 +131,43 @@ El proyecto usa PostgreSQL y Prisma ORM 7. Antes de arrancar la app, configura l
 
 Variables disponibles en `.env` (ver `.env.example`): `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`.
 
+## Autenticación (Better Auth)
+
+El panel administrativo usa Better Auth con correo y contraseña. El registro público está deshabilitado: los usuarios se crean desde el seed o desde el servidor.
+
+1. Genera un secreto para Better Auth y agrégalo a `.env` (no lo confirmes en git):
+
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+   ```dotenv
+   BETTER_AUTH_SECRET="<secreto-generado>"
+   BETTER_AUTH_URL="http://localhost:3000"
+   ```
+
+2. Define el administrador inicial en `.env`:
+
+   ```dotenv
+   SEED_ADMIN_NAME="Administrador CYM"
+   SEED_ADMIN_EMAIL="admin@cym.local"
+   SEED_ADMIN_PASSWORD="<contraseña-local>"
+   SEED_ADMIN_ROLE="administracion"
+   ```
+
+   `SEED_ADMIN_ROLE` es opcional y usa `administracion` por defecto. Los roles disponibles son `administracion`, `recepcion`, `tecnico`, `caja` y `logistica`.
+
+3. Aplica la migración y ejecuta el seed:
+
+   ```powershell
+   npm run db:migrate
+   npm run db:seed
+   ```
+
+   El seed es idempotente: si el usuario ya existe, actualiza su rol. Se ejecuta con `tsx --conditions=react-server` para que `server-only` funcione fuera de Next.js.
+
+4. Inicia la app y abre `http://localhost:3000/admin/login`.
+
 ## Components
 
 TailAdmin is a pre-designed starting point for building a web-based dashboard using Next.js and Tailwind CSS. The template includes:

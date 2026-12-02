@@ -24,11 +24,11 @@ export default function AuthLayout({
                     width={231}
                     height={48}
                     src="/images/logo/auth-logo.svg"
-                    alt="Logo"
+                    alt="CYM Computadoras e Ingeniería"
                   />
                 </Link>
                 <p className="text-center text-gray-400 dark:text-white/60">
-                  Free and Open-Source Tailwind CSS Admin Dashboard Template
+                  Sistema de Servicio Técnico y Garantías
                 </p>
               </div>
             </div>
