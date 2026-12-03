@@ -16,12 +16,14 @@ Todas las historias inician en `pendiente`.
 | HU-03a | Login del personal con Better Auth | Panel administrativo con login por correo y contraseña, roles de personal, sesión/rol verificados en el servidor, logout y seed inicial. Incluye `/admin/login` y una página provisional `/admin`. No incluye la protección global de rutas. | completada |
 | HU-03b | Protección global del panel administrativo | Verificar sesión y rol en el servidor para las rutas administrativas y cubrir el endpoint directo de Better Auth, que hoy no aplica la validación de rol de la Server Action. Redirigir o denegar el acceso sin sesión o con rol no permitido. | completada |
 | HU-04 | Identidad visual CYM | Aplicar la identidad visual de CYM (rojo corporativo, azul marino, gris azulado) y tokens de estado. | completada |
+| Por asignar | Gestión del personal | Crear usuarios del personal, asignar rol, desactivar y reactivar con invalidación de sesiones. Hoy no existe una función de aplicación para ello. | pendiente |
 
 ## Fase 1 — Recepción
 
 | Código | Historia | Alcance | Estado |
 | --- | --- | --- | --- |
-| HU-05 | Modelo de orden con correlativo y token de seguimiento | Correlativo visible + token aleatorio único con hash SHA-256, revocable y regenerable. | pendiente |
+| HU-05a | Modelo de orden, correlativo y token | Modelo `Order`, correlativo global, utilidades de token, creación transaccional y pruebas Vitest de esa parte. | pendiente |
+| HU-05b | Ciclo de vida del token y consulta pública | Revocación, regeneración, `requireStaffRole`, auditoría de revocación/regeneración, concurrencia y consulta pública por token con DTO. | pendiente |
 | Por asignar | Nueva orden | Registro de recepción de equipos/componentes. | pendiente |
 | Por asignar | Lista de órdenes | Listado y consulta interna de órdenes. | pendiente |
 | Por asignar | Comprobante imprimible con QR | Comprobante de recepción con QR de seguimiento. | pendiente |
