@@ -56,7 +56,7 @@ Caché de sesión en cookie:
 4. Se puede regenerar un token aunque el anterior esté revocado. El token anterior queda invalidado.
 5. El token no expira. El comportamiento después de `ENTREGADO` queda como pregunta abierta.
 6. Una garantía derivada a Servicio Técnico conserva el mismo número de orden y el mismo QR; solo cambia su clasificación. `DERIVADO_A_SERVICIO` pertenece a una fase posterior.
-7. `requireStaffRole` permite únicamente los roles `administracion` y `recepcion`, verifica la sesión en el servidor y se usa antes de consultar o modificar la orden.
+7. `requireStaffRole` permite únicamente los roles `administracion` y `recepcion`, verifica la sesión en el servidor y se usa antes de revocar o regenerar la orden; la historia del formulario lo usará antes de crear.
 8. La auditoría de revocación y regeneración registra acción, actor, versión vigente del token y fecha. La tabla `OrderTokenAudit` y el evento `GENERATED` vienen de HU-05a.
 9. Revocación y regeneración se serializan por orden mediante bloqueo de fila o una estrategia atómica equivalente dentro de una transacción. Cada operación lee y modifica el estado vigente de la orden en esa misma transacción.
 10. La auditoría de cada operación se registra dentro de la misma transacción que modifica el token.
@@ -73,7 +73,7 @@ Caché de sesión en cookie:
 21. El token público se valida antes de calcular su hash: debe tener 43 caracteres del alfabeto base64url y decodificar a 32 bytes. Un token malformado produce el mismo resultado que uno inexistente o revocado.
 22. La consulta pública usa un `select` explícito de Prisma con la lista blanca de campos; no recupera la fila completa para luego eliminar campos sensibles.
 23. Un usuario con ban activo no puede ejecutar operaciones protegidas. `requireStaffRole` lo rechaza expresamente.
-24. `createdById` y el actor de auditoría se obtienen exclusivamente de la sesión autenticada del servidor; nunca del cliente.
+24. El actor de auditoría se obtiene exclusivamente de la sesión autenticada del servidor; nunca del cliente. La historia del formulario usará `session.user.id` como `createdById`.
 25. Los eventos de auditoría se ordenan por `sequence` autoincremental, no por `createdAt`. La columna `OrderTokenAudit.sequence` se define en HU-05a. El orden es fiable para una misma orden porque todos los inserts de auditoría de esa orden ocurren bajo el bloqueo de fila de la orden.
 26. La configuración actual no usa caché de sesión en cookie. Si se habilita, las operaciones sensibles deben forzar la lectura desde la base de datos con `disableCookieCache: true` o verificar rol/ban directamente en la base de datos.
 27. El DTO público expone la fecha de ingreso como `receivedAt`, mapeada desde `Order.createdAt`; no existe `receivedAt` en el modelo.
@@ -131,13 +131,13 @@ No están confirmados; se implementan provisionalmente hasta validación con CYM
 
 ### Autorización
 
-- [ ] `requireStaffRole` usa la firma canónica `requireStaffRole(...allowedRoles: StaffRole[]): Promise<CurrentSession>`; HU-05b la implementa y HU-05a la consume al conectar la creación.
+- [ ] `requireStaffRole` usa la firma canónica `requireStaffRole(...allowedRoles: StaffRole[]): Promise<CurrentSession>`; HU-05b implementa el helper y deja lista la firma. La conexión con la creación ocurre en la historia del formulario.
 - [ ] `requireStaffRole` verifica sesión, rol y ban activo en el servidor, no solo en el cliente.
 - [ ] Rechaza una sesión ausente, un rol no permitido o un usuario con ban activo antes de consultar o modificar la orden.
-- [ ] `administracion` y `recepcion` pueden crear, revocar y regenerar.
-- [ ] `createdById` se obtiene exclusivamente de `session.user.id`; nunca de un campo enviado por el cliente.
+- [ ] `administracion` y `recepcion` pueden revocar y regenerar; la creación usará los mismos roles en la historia del formulario.
+- [ ] `createdById`/`actorId` nunca proviene de un campo enviado por el cliente; la historia del formulario lo obtiene de `session.user.id`.
 - [ ] El actor de auditoría se obtiene de la misma sesión autenticada.
-- [ ] HU-05b conecta `requireStaffRole` a la creación transaccional de HU-05a y a las operaciones de revocación/regeneración.
+- [ ] HU-05b deja listo `requireStaffRole` y lo conecta solo a revocación/regeneración; la conexión con la creación transaccional ocurre en la historia del formulario.
 - [ ] La historia no expone todavía la interfaz ni Server Actions públicas; deja los servicios listos para la historia del formulario.
 
 ### Consulta pública
@@ -162,7 +162,7 @@ No están confirmados; se implementan provisionalmente hasta validación con CYM
 - [ ] Revocar o regenerar una orden inexistente devuelve el mismo error genérico y no crea auditoría.
 - [ ] Un usuario con ban activo es rechazado aunque conserve una sesión válida.
 - [ ] El hash no permite reconstruir el token.
-- [ ] Un rol no autorizado no puede crear, revocar ni regenerar.
+- [ ] Un rol no autorizado no puede revocar ni regenerar; la creación se probará en la historia del formulario.
 - [ ] Dos regeneraciones simultáneas con el mismo `expectedVersion` producen exactamente una ganadora y un conflicto controlado.
 - [ ] El cruce concurrente de revocación/regeneración acepta los dos resultados válidos: token nuevo activo u orden revocada; la auditoría coincide con el resultado.
 - [ ] La consulta pública no acepta correlativo.
@@ -193,9 +193,9 @@ async function requireStaffRole(
 - Rechaza un ban activo: `banned === true` y `banExpires` nulo o futuro.
 - Un ban vencido no bloquea, en línea con el comportamiento observado del plugin admin de Better Auth.
 - Lanza un error controlado de autorización; no redirige. Las páginas pueden seguir usando `requireStaffSession` para redirecciones.
-- Devuelve la sesión autenticada. `createdById` y el actor de auditoría salen de `session.user.id`.
+- Devuelve la sesión autenticada; la historia del formulario usará `session.user.id` como `actorId`/`createdById`, y el actor de auditoría sale de la misma sesión.
 - No acepta `userId`, `createdById` ni rol desde el cliente.
-- Se usa en creación, revocación y regeneración.
+- Se usa en revocación y regeneración; la creación lo usará desde la historia del formulario.
 - No reemplaza la validación de permisos dentro de las Server Actions; ambos niveles deben ser coherentes.
 
 ### `revokeTrackingToken`
@@ -332,9 +332,9 @@ Pruebas de integración:
 
 ## Tareas
 
-- [ ] Confirmar las preguntas abiertas antes de implementar; la función de desactivación de usuarios queda en la historia futura “Gestión del personal”.
+- [ ] Las preguntas abiertas no bloquean la implementación; se resuelven con CYM en paralelo. La función de desactivación de usuarios queda en la historia futura “Gestión del personal”.
 - [ ] Implementar `requireStaffRole` con verificación de sesión, rol y ban activo, y con la firma canónica acordada.
-- [ ] Conectar `requireStaffRole` a la creación de HU-05a y obtener `createdById` de la sesión.
+- [ ] Dejar listo `requireStaffRole` para revocación/regeneración y para que la historia del formulario lo conecte a la creación; no conectar la creación en HU-05b.
 - [ ] Implementar `revokeTrackingToken` con error genérico para orden inexistente, transacción, bloqueo de fila, actualización condicional, idempotencia, cualquier estado y auditoría.
 - [ ] Implementar `regenerateTrackingToken` con validación previa de `expectedVersion`, error genérico para orden inexistente, transacción, bloqueo de fila, conflicto controlado, cualquier estado y auditoría.
 - [ ] Implementar `getPublicOrderByToken` con validación de formato del token, `select` explícito que incluya `createdAt`, y DTO público que mapee `createdAt` a `receivedAt`.
@@ -371,7 +371,7 @@ Pruebas de integración:
 - El token público se valida como base64url de 43 caracteres y 32 bytes antes de calcular el hash.
 - La consulta pública usa un `select` explícito y no recupera la fila completa.
 - Un usuario con ban activo no puede ejecutar operaciones protegidas, aunque conserve una sesión.
-- `createdById` y el actor de auditoría salen de la sesión autenticada del servidor, nunca del cliente.
+- El actor de auditoría sale de la sesión autenticada del servidor, nunca del cliente; la historia del formulario usará `session.user.id` como `createdById`.
 - La auditoría se ordena por `sequence` autoincremental, no por `createdAt`; el orden es fiable bajo el bloqueo de fila.
 - El token no expira en esta fase.
 - La misma orden y el mismo QR se conservan si una garantía se deriva a Servicio Técnico.
@@ -380,7 +380,7 @@ Pruebas de integración:
 - La consulta pública no usa el correlativo.
 - El riesgo de logs de acceso del hosting se acepta y se mitiga con revocación/regeneración.
 - La autorización se verifica en el servidor; el cliente no es una fuente de confianza.
-- La creación de la orden queda protegida por `requireStaffRole` al conectar HU-05b, aunque el formulario se implemente después.
+- HU-05b deja listo `requireStaffRole`; la conexión con la creación de la orden ocurre en la historia del formulario.
 - Las pruebas reutilizan el guard estricto de HU-05a, `DATABASE_URL_TEST` desde `.env.test` ignorado y limpieza con `TRUNCATE` solo de `orders` y `order_token_audit`.
 
 ## Preguntas abiertas
@@ -398,6 +398,7 @@ La obligatoriedad del número de serie en garantías se mantiene como pregunta a
 - Pruebas de `expectedVersion` inválido, orden inexistente con error genérico y usuario con ban activo.
 - Pruebas de formato del token público, `select` explícito, mapeo de `createdAt` a `receivedAt`, marca/modelo opcionales y ausencia de campos sensibles.
 - Pruebas de revocación y regeneración en cualquier estado de la orden.
+- Confirmación de que HU-05b no conecta `requireStaffRole` a la creación; la acción del formulario hará esa conexión en una historia posterior.
 - Confirmación de que el guard de pruebas reutiliza `DATABASE_URL_TEST` desde `.env.test` ignorado y aborta con base sin `_test` o trío idéntico a desarrollo.
 - Confirmación de que `src/lib/auth.ts` no habilita `session.cookieCache`; si se habilita en el futuro, verificar que las operaciones sensibles usen `disableCookieCache: true` o consulten rol/ban en la base de datos.
 - Confirmación de que el token no aparece en logs.

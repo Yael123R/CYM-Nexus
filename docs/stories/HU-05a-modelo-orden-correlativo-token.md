@@ -16,7 +16,7 @@ El esquema actual solo contiene las tablas de Better Auth. HU-05a incorpora el p
 
 El correlativo es únicamente un identificador visible. La credencial de acceso al seguimiento es el token aleatorio; nunca se consulta una orden usando solo el correlativo.
 
-Esta historia implementa el modelo, la creación transaccional y la infraestructura de pruebas. No expone todavía una ruta o Server Action de creación; la autorización por rol y la consulta pública se completan en HU-05b. La creación consumirá la firma canónica `requireStaffRole(...allowedRoles: StaffRole[]): Promise<CurrentSession>` definida en HU-05b y tomará `createdById` de `session.user.id`; HU-05a no implementa ese helper.
+Esta historia implementa el modelo, la creación transaccional y la infraestructura de pruebas. No expone todavía una ruta o Server Action de creación; HU-05b implementa el helper de autorización y la consulta pública, pero la conexión de la creación ocurre en la historia del formulario. El servicio de creación de HU-05a no importa ni llama a `requireStaffRole`: recibe `actorId` ya resuelto y lo guarda en `createdById`. Quien lo invoque (la acción del formulario, en una historia posterior) llama a `requireStaffRole` y pasa `session.user.id`; `createdById` nunca proviene del cliente.
 
 ## Decisiones aprobadas
 
@@ -40,7 +40,7 @@ Esta historia implementa el modelo, la creación transaccional y la infraestruct
 18. La base de pruebas se selecciona exclusivamente con `DATABASE_URL_TEST`. El guard no usa `DATABASE_URL` como conexión ni como valor por defecto; solo lo lee para comparar con desarrollo.
 19. El guard aborta si `DATABASE_URL_TEST` falta o está vacía, si el nombre de la base no termina en `_test`, o si el trío normalizado host/puerto/base coincide con el de desarrollo. Normaliza `localhost`, `127.0.0.1` y `::1`. No aborta por coincidencia solo de host o solo de puerto.
 20. Las pruebas de integración usan el mismo cliente Prisma de pruebas construido con la URL validada, aplican el esquema con `prisma migrate deploy` y limpian con `TRUNCATE TABLE "order_token_audit", "orders" RESTART IDENTITY;` entre pruebas. No envuelven pruebas de concurrencia en transacciones de prueba y se ejecutan en serie, sin paralelismo entre archivos.
-21. La creación de HU-05a consumirá `requireStaffRole(...allowedRoles: StaffRole[]): Promise<CurrentSession>` de HU-05b y obtendrá `createdById` de `session.user.id`; no implementa el helper ni acepta el asesor desde el cliente.
+21. El servicio de creación de HU-05a no importa ni llama a `requireStaffRole`; recibe `actorId` ya resuelto y lo guarda en `createdById`. La acción del formulario, en una historia posterior, llama a `requireStaffRole` y pasa `session.user.id`. `createdById` nunca proviene del cliente.
 
 ### Supuestos pendientes de CYM
 
@@ -70,7 +70,8 @@ No están confirmados; se implementan provisionalmente hasta validación con CYM
 - [ ] La validación `SERVICIO_TECNICO → INGRESADO` y `GARANTIA_RMA → INGRESADO_GARANTIA` se aplica solo al crear, no como restricción permanente.
 - [ ] `clientWhatsapp` se normaliza a E.164; `+51` solo se antepone a 9 dígitos que empiezan por `9`; el resto debe venir internacional.
 - [ ] `clientDocument` se valida como 8 u 11 dígitos numéricos, sin dígito verificador.
-- [ ] La creación no acepta fecha de ingreso ni `createdById` desde el cliente.
+- [ ] La creación no acepta fecha de ingreso ni `createdById` desde el cliente; el servicio recibe `actorId` ya resuelto y no importa ni llama a `requireStaffRole`.
+- [ ] La acción del formulario, en una historia posterior, resuelve `requireStaffRole` y pasa `session.user.id` como `actorId`.
 - [ ] Las utilidades de token no imprimen el token en logs.
 - [ ] Hay pruebas Vitest unitarias de correlativo, token y validaciones, y pruebas de integración contra PostgreSQL para creación transaccional, persistencia y auditoría de generación.
 - [ ] El guard aborta si `DATABASE_URL_TEST` falta o está vacía, sin usar `DATABASE_URL` como fallback.
@@ -239,7 +240,7 @@ Notas de modelado:
 - Crear `Order` y `OrderTokenAudit(GENERATED)` en una transacción.
 - No aceptar fecha de ingreso desde el cliente: `createdAt` se genera automáticamente.
 - Devolver la orden creada y el token en claro una única vez.
-- No exponer todavía una ruta o Server Action de creación; la autorización por rol se conecta en HU-05b y `createdById` sale de `session.user.id`.
+- No exponer todavía una ruta o Server Action de creación; el servicio recibe `actorId` ya resuelto y no llama a `requireStaffRole`. La acción del formulario, en una historia posterior, llama al helper y pasa `session.user.id`.
 
 ## Pruebas con Vitest
 
@@ -319,12 +320,12 @@ Pruebas de integración:
 2. Utilidades puras de correlativo, token y hash, con pruebas unitarias. Detenerse para aprobación.
 3. Enums, `Order`, `OrderTokenAudit`, relaciones y migración con `prisma migrate dev --create-only`. Revisar el SQL y detenerse antes de aplicarlo.
 4. Validaciones de cliente, equipo, tipo, estado, `purchaseDocument`, accesorios y estado físico. Detenerse para aprobación.
-5. Creación transaccional con token y evento `GENERATED`, más pruebas de integración. Detenerse para aprobación.
+5. Creación transaccional con token y evento `GENERATED`, recibiendo `actorId` ya resuelto, más pruebas de integración. Detenerse para aprobación.
 6. Verificación final, `docs/progress.md` y cierre de la historia con autorización humana.
 
 ## Tareas
 
-- [ ] Confirmar las preguntas abiertas antes de implementar.
+- [ ] Las preguntas abiertas no bloquean la implementación; se resuelven con CYM en paralelo.
 - [ ] Documentar `DATABASE_URL_TEST` en `.env.example` solo como marcador vacío; la URL real vive en `.env.test`, ignorado por git.
 - [ ] Instalar y configurar Vitest, sus scripts, `prisma.test.config.ts`, la base `cym_test` y el guard estricto.
 - [ ] Verificar el guard con `DATABASE_URL_TEST` ausente/vacía, base sin `_test`, trío idéntico a desarrollo, coincidencia solo de host, coincidencia solo de puerto y variantes de `localhost`.
@@ -334,9 +335,9 @@ Pruebas de integración:
 - [ ] Crear la función de formato del correlativo y sus pruebas.
 - [ ] Crear las utilidades de generación y hash del token y sus pruebas.
 - [ ] Añadir enums, `Order`, `OrderTokenAudit` y relaciones en `prisma/schema.prisma`.
-- [ ] Generar la migración con `prisma migrate dev --create-only`, revisar el SQL y detenerse antes de aplicarla.
+- [ ] Generar la migración con `prisma migrate dev --create-only`, revisar el SQL y detenerse antes de aplicarla; verificar que `physicalConditions` no admita `NULL`. Documentar como opción, no obligatoria, un `CHECK` de al menos un elemento.
 - [ ] Crear la validación de cliente, equipo, tipo, estado, `purchaseDocument`, accesorios y estado físico.
-- [ ] Implementar la creación transaccional con token y evento `GENERATED`.
+- [ ] Implementar la creación transaccional con token y evento `GENERATED`, recibiendo `actorId` ya resuelto y sin importar `requireStaffRole`.
 - [ ] Ejecutar las pruebas de integración contra `cym_test`, sin transacciones de prueba en concurrencia.
 - [ ] Ejecutar `npm run test`, `npm run lint` y `npm run build`.
 - [ ] Actualizar `docs/progress.md` y marcar la historia como completada solo con autorización humana.
@@ -362,6 +363,7 @@ Pruebas de integración:
 - El correlativo es global, continuo y con huecos permitidos.
 - El token activo vive en `Order`; la auditoría de generación vive en `OrderTokenAudit`.
 - `createdById` usa `onDelete: Restrict` para conservar trazabilidad.
+- El servicio de creación recibe `actorId` ya resuelto; no importa `requireStaffRole`. La conexión con la sesión autenticada ocurre en la acción del formulario.
 - El actor de auditoría es obligatorio y usa `onDelete: Restrict` para conservar la identidad del usuario. Los usuarios del personal se desactivan, no se eliminan.
 - `clientDocument` se valida por longitud y dígitos (8 u 11), sin dígito verificador, como supuesto pendiente de CYM.
 - WhatsApp se guarda en E.164; `+51` solo para 9 dígitos que empiezan por `9`, como supuesto pendiente de CYM.
@@ -385,6 +387,7 @@ Pruebas de integración:
 - Pruebas automatizadas de correlativo, token, creación transaccional, validaciones y auditoría de generación.
 - Pruebas de `purchaseDocument` (máximo 100), accesorios opcionales, condición física obligatoria con `GOOD` excluyente, WhatsApp y documento.
 - Pruebas de `createdAt` automático y de que no se acepta fecha de ingreso desde el cliente.
+- Confirmación de que el servicio de creación recibe `actorId` y no importa ni llama a `requireStaffRole`; la conexión con la sesión queda en la historia del formulario.
 - Evidencia de que `OrderTokenAudit.sequence` ordena los eventos y de que no se usa `createdAt` para ordenar.
 - Pruebas del guard: `DATABASE_URL_TEST` ausente/vacía, base sin `_test`, trío idéntico, coincidencia solo de host, coincidencia solo de puerto y `localhost`/`127.0.0.1`/`::1`.
 - Evidencia de que `DATABASE_URL_TEST` se carga desde `.env.test` ignorado y de que el cliente Prisma usa la URL validada.

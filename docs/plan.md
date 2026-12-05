@@ -17,6 +17,7 @@ Todas las historias inician en `pendiente`.
 | HU-03b | Protección global del panel administrativo | Verificar sesión y rol en el servidor para las rutas administrativas y cubrir el endpoint directo de Better Auth, que hoy no aplica la validación de rol de la Server Action. Redirigir o denegar el acceso sin sesión o con rol no permitido. | completada |
 | HU-04 | Identidad visual CYM | Aplicar la identidad visual de CYM (rojo corporativo, azul marino, gris azulado) y tokens de estado. | completada |
 | Por asignar | Gestión del personal | Crear usuarios del personal, asignar rol, desactivar y reactivar con invalidación de sesiones. Hoy no existe una función de aplicación para ello. | pendiente |
+| Por asignar | Guard de pruebas para CI | Revisar el guard de `DATABASE_URL_TEST` cuando exista integración continua sin `DATABASE_URL` de desarrollo. | pendiente |
 
 ## Fase 1 — Recepción
 
@@ -24,7 +25,7 @@ Todas las historias inician en `pendiente`.
 | --- | --- | --- | --- |
 | HU-05a | Modelo de orden, correlativo y token | Modelo `Order`, correlativo global, utilidades de token, creación transaccional y pruebas Vitest de esa parte. | pendiente |
 | HU-05b | Ciclo de vida del token y consulta pública | Revocación, regeneración, `requireStaffRole`, auditoría de revocación/regeneración, concurrencia y consulta pública por token con DTO. | pendiente |
-| Por asignar | Nueva orden | Registro de recepción de equipos/componentes. | pendiente |
+| Por asignar | Nueva orden | Registro de recepción de equipos/componentes. La acción de creación debe llamar a `requireStaffRole('administracion', 'recepcion')` antes de cualquier escritura y pasar `session.user.id` como `actorId` al servicio de creación de HU-05a (`createdById` nunca proviene del cliente). Incluir pruebas que demuestren que una sesión ausente o un rol no autorizado impide crear órdenes. | pendiente |
 | Por asignar | Lista de órdenes | Listado y consulta interna de órdenes. | pendiente |
 | Por asignar | Comprobante imprimible con QR | Comprobante de recepción con QR de seguimiento. | pendiente |
 
@@ -33,6 +34,7 @@ Todas las historias inician en `pendiente`.
 | Código | Historia | Alcance | Estado |
 | --- | --- | --- | --- |
 | Por asignar | Consulta por token/QR | Acceso público al seguimiento mediante token o QR. | pendiente |
+| Por asignar | Rate limiting de `/s/<token>` | Protección contra abuso en la consulta pública por token. | pendiente |
 | Por asignar | Componente Stepper para Servicio Técnico | Línea de tiempo del avance de la orden. | pendiente |
 | Por asignar | Tarjeta "¿Qué sigue?" | Indicación del siguiente paso para el cliente. | pendiente |
 
@@ -47,6 +49,7 @@ Todas las historias inician en `pendiente`.
 | Por asignar | Reparación | pendiente |
 | Por asignar | Liquidación | pendiente |
 | Por asignar | Entrega | pendiente |
+| Por asignar | Comportamiento del token tras `ENTREGADO` | pendiente |
 | Por asignar | Reingreso | pendiente |
 
 ## Fase 4 — Garantías RMA
@@ -85,5 +88,6 @@ Todas las historias inician en `pendiente`.
 11. Matriz de permisos por rol.
 12. Estados de almacenaje y abandono (30 y 90 días).
 13. Cómo se registra la excepción de plazo consultada al STA.
+14. ¿El número de serie es obligatorio en garantías?
 
 **Las fases 3 y 4 no se modelarán hasta cerrar los puntos 1 a 5 con CYM.**

@@ -151,4 +151,19 @@ Dos caminos principales: **Servicio Técnico** y **Garantía (RMA)**. Una garant
 4. No modifiques `AGENTS.md` ni cambies el alcance de `docs/plan.md` sin autorización.
 5. Si algo contradice los documentos o falta información, no lo resuelvas por tu cuenta: anótalo como pregunta abierta en `docs/plan.md`.
 6. Nunca guardes secretos (claves, tokens, `DATABASE_URL` reales) en la documentación.
-7. Un commit por historia que incluya el código y la actualización de `progress.md`.
+7. No hagas commits, push ni `git add` (salvo `git add -N`) sin autorización expresa del usuario. El usuario revisa y aprueba cada bloque, pero puede autorizar expresamente al agente a ejecutar el commit. El push requiere autorización independiente.
+
+## Reporte al terminar cada bloque
+
+Al terminar un bloque, el reporte DEBE incluir la salida real (no un resumen) de:
+
+1. `git status --short`
+2. `git diff --stat`
+3. `git diff` (si es muy largo, pégalo archivo por archivo con `git diff -- <ruta>`)
+
+Reglas:
+
+- Si hay archivos nuevos sin seguimiento, ejecuta antes `git add -N <ruta>` (marca la intención de agregarlos, no hace commit) para que aparezcan en el diff.
+- Indica expresamente si algún archivo fuera del alcance del bloque aparece en el estado de git.
+- Un resumen escrito por ti nunca sustituye al diff.
+- Después de reportar, detente y espera aprobación explícita.
