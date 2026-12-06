@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { generateTrackingToken, hashTrackingToken } from "./tracking-token";
+import {
+  generateTrackingToken,
+  hashTrackingToken,
+  isValidTrackingToken,
+} from "./tracking-token";
 
 const KNOWN_TOKEN = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg";
 const KNOWN_HASH =
@@ -36,5 +40,23 @@ describe("hashTrackingToken", () => {
 
   it("es determinista", () => {
     expect(hashTrackingToken(KNOWN_TOKEN)).toBe(hashTrackingToken(KNOWN_TOKEN));
+  });
+});
+
+describe("isValidTrackingToken", () => {
+  it("acepta tokens generados", () => {
+    expect(isValidTrackingToken(generateTrackingToken().token)).toBe(true);
+    expect(isValidTrackingToken(KNOWN_TOKEN)).toBe(true);
+  });
+
+  it.each([
+    ["vacío", ""],
+    ["corto", "abc"],
+    ["con relleno", `${KNOWN_TOKEN}=`],
+    ["con caracteres inválidos", `${KNOWN_TOKEN.slice(0, 42)}!`],
+    ["de 42 caracteres", KNOWN_TOKEN.slice(0, 42)],
+    ["de 44 caracteres", `${KNOWN_TOKEN}A`],
+  ])("rechaza un token %s", (_label, token) => {
+    expect(isValidTrackingToken(token)).toBe(false);
   });
 });
