@@ -14,10 +14,15 @@ describe("formatCorrelativo", () => {
     expect(formatCorrelativo(1000000)).toBe("1000000");
   });
 
-  it.each([0, -1, -999999, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
-    "rechaza el valor inválido %s",
-    (value) => {
-      expect(() => formatCorrelativo(value)).toThrow();
-    },
-  );
+  it.each([
+    0,
+    -1,
+    -999999,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+  ])("rechaza el valor inválido %s", (value) => {
+    expect(() => formatCorrelativo(value)).toThrow();
+  });
 });
