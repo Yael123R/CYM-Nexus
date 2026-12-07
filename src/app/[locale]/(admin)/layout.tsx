@@ -7,7 +7,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireStaffSession();
+  const session = await requireStaffSession();
 
-  return <AdminShell>{children}</AdminShell>;
+  return <AdminShell role={session.role}>{children}</AdminShell>;
 }

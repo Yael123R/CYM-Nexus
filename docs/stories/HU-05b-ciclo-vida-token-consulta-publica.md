@@ -1,6 +1,7 @@
 # HU-05b · Ciclo de vida del token y consulta pública
 
-- **Estado:** pendiente
+- **Estado:** completada
+- **Completada:** 06/12/2026
 - **Fase:** 1 Recepción
 - **Depende de:** HU-05a
 - **Requiere de HU-05a:** columna secuencial `OrderTokenAudit.sequence` para ordenar los eventos de auditoría.
@@ -97,83 +98,83 @@ No están confirmados; se implementan provisionalmente hasta validación con CYM
 
 ### Revocación
 
-- [ ] `revokeTrackingToken` exige `requireStaffRole("administracion", "recepcion")`.
-- [ ] La revocación se permite en cualquier estado de la orden y no se condiciona por estado.
-- [ ] Si la orden no existe, devuelve un error genérico que no distingue causas y no crea auditoría.
-- [ ] No recibe ni condiciona por `expectedVersion`; actúa sobre el token vigente de la orden.
-- [ ] Ejecuta la operación dentro de una transacción con bloqueo de fila por orden o una estrategia atómica equivalente.
-- [ ] Actualiza la orden solo si `trackingTokenRevokedAt IS NULL`.
-- [ ] Marca `trackingTokenRevokedAt` y hace que el token deje de resolver.
-- [ ] Es idempotente: repetir la revocación no falla y no crea un nuevo evento de auditoría.
-- [ ] Registra `REVOKED` únicamente si la actualización afectó una fila, dentro de la misma transacción, con actor, versión vigente y fecha.
-- [ ] El actor de `REVOKED` se obtiene de la sesión autenticada, no del cliente.
-- [ ] No incrementa `trackingTokenVersion`.
-- [ ] No expone ni devuelve el token ni el hash.
+- [x] `revokeTrackingToken` exige `requireStaffRole("administracion", "recepcion")`.
+- [x] La revocación se permite en cualquier estado de la orden y no se condiciona por estado.
+- [x] Si la orden no existe, devuelve un error genérico que no distingue causas y no crea auditoría.
+- [x] No recibe ni condiciona por `expectedVersion`; actúa sobre el token vigente de la orden.
+- [x] Ejecuta la operación dentro de una transacción con bloqueo de fila por orden o una estrategia atómica equivalente.
+- [x] Actualiza la orden solo si `trackingTokenRevokedAt IS NULL`.
+- [x] Marca `trackingTokenRevokedAt` y hace que el token deje de resolver.
+- [x] Es idempotente: repetir la revocación no falla y no crea un nuevo evento de auditoría.
+- [x] Registra `REVOKED` únicamente si la actualización afectó una fila, dentro de la misma transacción, con actor, versión vigente y fecha.
+- [x] El actor de `REVOKED` se obtiene de la sesión autenticada, no del cliente.
+- [x] No incrementa `trackingTokenVersion`.
+- [x] No expone ni devuelve el token ni el hash.
 
 ### Regeneración
 
-- [ ] `regenerateTrackingToken` exige `requireStaffRole("administracion", "recepcion")`.
-- [ ] La regeneración se permite en cualquier estado de la orden y no se condiciona por estado.
-- [ ] Recibe `expectedVersion`, la versión del token que el usuario vio.
-- [ ] `expectedVersion` debe ser un entero mayor o igual a 1; si falta o es inválido, responde con un error controlado antes de abrir la transacción.
-- [ ] Si la orden no existe, devuelve un error genérico que no distingue causas y no crea auditoría.
-- [ ] Ejecuta la operación dentro de una transacción con bloqueo de fila por orden o una estrategia atómica equivalente.
-- [ ] Lee el estado vigente de la orden dentro de la transacción y compara `trackingTokenVersion` con `expectedVersion`.
-- [ ] Si la versión no coincide, responde con un conflicto controlado sin devolver token ni información sensible.
-- [ ] Genera un token nuevo de 256 bits y guarda únicamente su hash SHA-256.
-- [ ] Invalida inmediatamente el token anterior.
-- [ ] Permite regenerar un token revocado.
-- [ ] Devuelve el token en claro una única vez.
-- [ ] Incrementa `trackingTokenVersion`, limpia `trackingTokenRevokedAt` y registra `REGENERATED` con actor, versión y fecha dentro de la misma transacción.
-- [ ] El actor de `REGENERATED` se obtiene de la sesión autenticada, no del cliente.
-- [ ] Dos regeneraciones simultáneas con el mismo `expectedVersion` producen exactamente un éxito y un conflicto controlado; solo la ganadora devuelve token.
-- [ ] Una operación que pierde el conflicto no invalida ni sobrescribe el token ganador.
+- [x] `regenerateTrackingToken` exige `requireStaffRole("administracion", "recepcion")`.
+- [x] La regeneración se permite en cualquier estado de la orden y no se condiciona por estado.
+- [x] Recibe `expectedVersion`, la versión del token que el usuario vio.
+- [x] `expectedVersion` debe ser un entero mayor o igual a 1; si falta o es inválido, responde con un error controlado antes de abrir la transacción.
+- [x] Si la orden no existe, devuelve un error genérico que no distingue causas y no crea auditoría.
+- [x] Ejecuta la operación dentro de una transacción con bloqueo de fila por orden o una estrategia atómica equivalente.
+- [x] Lee el estado vigente de la orden dentro de la transacción y compara `trackingTokenVersion` con `expectedVersion`.
+- [x] Si la versión no coincide, responde con un conflicto controlado sin devolver token ni información sensible.
+- [x] Genera un token nuevo de 256 bits y guarda únicamente su hash SHA-256.
+- [x] Invalida inmediatamente el token anterior.
+- [x] Permite regenerar un token revocado.
+- [x] Devuelve el token en claro una única vez.
+- [x] Incrementa `trackingTokenVersion`, limpia `trackingTokenRevokedAt` y registra `REGENERATED` con actor, versión y fecha dentro de la misma transacción.
+- [x] El actor de `REGENERATED` se obtiene de la sesión autenticada, no del cliente.
+- [x] Dos regeneraciones simultáneas con el mismo `expectedVersion` producen exactamente un éxito y un conflicto controlado; solo la ganadora devuelve token.
+- [x] Una operación que pierde el conflicto no invalida ni sobrescribe el token ganador.
 
 ### Autorización
 
-- [ ] `requireStaffRole` usa la firma canónica `requireStaffRole(...allowedRoles: StaffRole[]): Promise<CurrentSession>`; HU-05b implementa el helper y deja lista la firma. La conexión con la creación ocurre en la historia del formulario.
-- [ ] `requireStaffRole` verifica sesión, rol y ban activo en el servidor, no solo en el cliente.
-- [ ] Rechaza una sesión ausente, un rol no permitido o un usuario con ban activo antes de consultar o modificar la orden.
-- [ ] `administracion` y `recepcion` pueden revocar y regenerar; la creación usará los mismos roles en la historia del formulario.
-- [ ] `createdById`/`actorId` nunca proviene de un campo enviado por el cliente; la historia del formulario lo obtiene de `session.user.id`.
-- [ ] El actor de auditoría se obtiene de la misma sesión autenticada.
-- [ ] HU-05b deja listo `requireStaffRole` y lo conecta solo a revocación/regeneración; la conexión con la creación transaccional ocurre en la historia del formulario.
-- [ ] La historia no expone todavía la interfaz ni Server Actions públicas; deja los servicios listos para la historia del formulario.
+- [x] `requireStaffRole` usa la firma canónica `requireStaffRole(...allowedRoles: StaffRole[]): Promise<CurrentSession>`; HU-05b implementa el helper y deja lista la firma. La conexión con la creación ocurre en la historia del formulario.
+- [x] `requireStaffRole` verifica sesión, rol y ban activo en el servidor, no solo en el cliente.
+- [x] Rechaza una sesión ausente, un rol no permitido o un usuario con ban activo antes de consultar o modificar la orden.
+- [x] `administracion` y `recepcion` pueden revocar y regenerar; la creación usará los mismos roles en la historia del formulario.
+- [x] `createdById`/`actorId` nunca proviene de un campo enviado por el cliente; la historia del formulario lo obtiene de `session.user.id`.
+- [x] El actor de auditoría se obtiene de la misma sesión autenticada.
+- [x] HU-05b deja listo `requireStaffRole` y lo conecta solo a revocación/regeneración; la conexión con la creación transaccional ocurre en la historia del formulario.
+- [x] La historia no expone todavía la interfaz ni Server Actions públicas; deja los servicios listos para la historia del formulario.
 
 ### Consulta pública
 
-- [ ] La consulta recibe solo el token y valida su formato antes de calcular el hash SHA-256: 43 caracteres base64url que decodifican a 32 bytes.
-- [ ] Un token malformado produce el mismo resultado público que uno inexistente o revocado.
-- [ ] La consulta usa un `select` explícito de Prisma con la lista blanca; no recupera la fila completa para luego eliminar campos sensibles.
-- [ ] El correlativo no es aceptado como credencial.
-- [ ] Token inexistente, revocado o malformado devuelve la misma respuesta nula.
-- [ ] El DTO público incluye únicamente: correlativo, tipo, estado, fecha de ingreso (`receivedAt` mapeada desde `createdAt`), equipo o parte, marca, modelo y falla reportada.
-- [ ] `equipmentBrand` y `equipmentModel` son opcionales y se devuelven como `string | null`; no se inventan valores.
-- [ ] El DTO público no incluye número de serie por ahora.
-- [ ] El DTO público no incluye DNI/RUC, nombre del cliente, correo, WhatsApp, observaciones, IDs internos, hash, versión ni auditoría.
-- [ ] El `select` de Prisma incluye `createdAt` para construir `receivedAt`; no se recupera `receivedAt` porque no existe en el modelo.
-- [ ] La consulta no registra el token en logs.
+- [x] La consulta recibe solo el token y valida su formato antes de calcular el hash SHA-256: 43 caracteres base64url que decodifican a 32 bytes.
+- [x] Un token malformado produce el mismo resultado público que uno inexistente o revocado.
+- [x] La consulta usa un `select` explícito de Prisma con la lista blanca; no recupera la fila completa para luego eliminar campos sensibles.
+- [x] El correlativo no es aceptado como credencial.
+- [x] Token inexistente, revocado o malformado devuelve la misma respuesta nula.
+- [x] El DTO público incluye únicamente: correlativo, tipo, estado, fecha de ingreso (`receivedAt` mapeada desde `createdAt`), equipo o parte, marca, modelo y falla reportada.
+- [x] `equipmentBrand` y `equipmentModel` son opcionales y se devuelven como `string | null`; no se inventan valores.
+- [x] El DTO público no incluye número de serie por ahora.
+- [x] El DTO público no incluye DNI/RUC, nombre del cliente, correo, WhatsApp, observaciones, IDs internos, hash, versión ni auditoría.
+- [x] El `select` de Prisma incluye `createdAt` para construir `receivedAt`; no se recupera `receivedAt` porque no existe en el modelo.
+- [x] La consulta no registra el token en logs.
 
 ### Pruebas
 
-- [ ] Revocación invalida el token y es idempotente.
-- [ ] Regeneración invalida el token anterior y permite regenerar uno revocado.
-- [ ] `expectedVersion` ausente, cero, negativo, decimal o no numérico produce error controlado antes de abrir la transacción.
-- [ ] Revocar o regenerar una orden inexistente devuelve el mismo error genérico y no crea auditoría.
-- [ ] Un usuario con ban activo es rechazado aunque conserve una sesión válida.
-- [ ] El hash no permite reconstruir el token.
-- [ ] Un rol no autorizado no puede revocar ni regenerar; la creación se probará en la historia del formulario.
-- [ ] Dos regeneraciones simultáneas con el mismo `expectedVersion` producen exactamente una ganadora y un conflicto controlado.
-- [ ] El cruce concurrente de revocación/regeneración acepta los dos resultados válidos: token nuevo activo u orden revocada; la auditoría coincide con el resultado.
-- [ ] La consulta pública no acepta correlativo.
-- [ ] Token malformado, revocado e inexistente producen la misma respuesta.
-- [ ] La consulta pública usa `select` explícito y no recupera la fila completa.
-- [ ] El DTO público no expone campos internos ni número de serie.
-- [ ] El DTO público mapea `createdAt` a `receivedAt` y devuelve marca/modelo opcionales.
-- [ ] Revocar y regenerar funcionan en cualquier estado de la orden.
-- [ ] La auditoría se ordena por `sequence`, no por `createdAt`; el orden es fiable bajo el bloqueo de fila de la orden.
-- [ ] La base de pruebas reutiliza el guard estricto de HU-05a, incluido `DATABASE_URL_TEST` y la terminación `_test`.
-- [ ] `npm run test`, `npm run lint` y `npm run build` pasan.
+- [x] Revocación invalida el token y es idempotente.
+- [x] Regeneración invalida el token anterior y permite regenerar uno revocado.
+- [x] `expectedVersion` ausente, cero, negativo, decimal o no numérico produce error controlado antes de abrir la transacción.
+- [x] Revocar o regenerar una orden inexistente devuelve el mismo error genérico y no crea auditoría.
+- [x] Un usuario con ban activo es rechazado aunque conserve una sesión válida.
+- [x] El hash no permite reconstruir el token.
+- [x] Un rol no autorizado no puede revocar ni regenerar; la creación se probará en la historia del formulario.
+- [x] Dos regeneraciones simultáneas con el mismo `expectedVersion` producen exactamente una ganadora y un conflicto controlado.
+- [x] El cruce concurrente de revocación/regeneración acepta los dos resultados válidos: token nuevo activo u orden revocada; la auditoría coincide con el resultado.
+- [x] La consulta pública no acepta correlativo.
+- [x] Token malformado, revocado e inexistente producen la misma respuesta.
+- [x] La consulta pública usa `select` explícito y no recupera la fila completa.
+- [x] El DTO público no expone campos internos ni número de serie.
+- [x] El DTO público mapea `createdAt` a `receivedAt` y devuelve marca/modelo opcionales.
+- [x] Revocar y regenerar funcionan en cualquier estado de la orden.
+- [x] La auditoría se ordena por `sequence`, no por `createdAt`; el orden es fiable bajo el bloqueo de fila de la orden.
+- [x] La base de pruebas reutiliza el guard estricto de HU-05a, incluido `DATABASE_URL_TEST` y la terminación `_test`.
+- [x] `npm run test`, `npm run lint` y `npm run build` pasan.
 
 ## Servicios y helpers
 
@@ -332,16 +333,16 @@ Pruebas de integración:
 
 ## Tareas
 
-- [ ] Las preguntas abiertas no bloquean la implementación; se resuelven con CYM en paralelo. La función de desactivación de usuarios queda en la historia futura “Gestión del personal”.
-- [ ] Implementar `requireStaffRole` con verificación de sesión, rol y ban activo, y con la firma canónica acordada.
-- [ ] Dejar listo `requireStaffRole` para revocación/regeneración y para que la historia del formulario lo conecte a la creación; no conectar la creación en HU-05b.
-- [ ] Implementar `revokeTrackingToken` con error genérico para orden inexistente, transacción, bloqueo de fila, actualización condicional, idempotencia, cualquier estado y auditoría.
-- [ ] Implementar `regenerateTrackingToken` con validación previa de `expectedVersion`, error genérico para orden inexistente, transacción, bloqueo de fila, conflicto controlado, cualquier estado y auditoría.
-- [ ] Implementar `getPublicOrderByToken` con validación de formato del token, `select` explícito que incluya `createdAt`, y DTO público que mapee `createdAt` a `receivedAt`.
-- [ ] Agregar pruebas unitarias e integración de esta historia, incluyendo concurrencia real contra PostgreSQL, auditoría por `sequence` y comprobación de la auditoría resultante.
-- [ ] Verificar que el token nunca se registre en logs.
-- [ ] Ejecutar `npm run test`, `npm run lint` y `npm run build`.
-- [ ] Actualizar `docs/progress.md` y marcar la historia como completada solo con autorización humana.
+- [x] Las preguntas abiertas no bloquean la implementación; se resuelven con CYM en paralelo. La función de desactivación de usuarios queda en la historia futura “Gestión del personal”.
+- [x] Implementar `requireStaffRole` con verificación de sesión, rol y ban activo, y con la firma canónica acordada.
+- [x] Dejar listo `requireStaffRole` para revocación/regeneración y para que la historia del formulario lo conecte a la creación; no conectar la creación en HU-05b.
+- [x] Implementar `revokeTrackingToken` con error genérico para orden inexistente, transacción, bloqueo de fila, actualización condicional, idempotencia, cualquier estado y auditoría.
+- [x] Implementar `regenerateTrackingToken` con validación previa de `expectedVersion`, error genérico para orden inexistente, transacción, bloqueo de fila, conflicto controlado, cualquier estado y auditoría.
+- [x] Implementar `getPublicOrderByToken` con validación de formato del token, `select` explícito que incluya `createdAt`, y DTO público que mapee `createdAt` a `receivedAt`.
+- [x] Agregar pruebas unitarias e integración de esta historia, incluyendo concurrencia real contra PostgreSQL, auditoría por `sequence` y comprobación de la auditoría resultante.
+- [x] Verificar que el token nunca se registre en logs.
+- [x] Ejecutar `npm run test`, `npm run lint` y `npm run build`.
+- [x] Actualizar `docs/progress.md` y marcar la historia como completada solo con autorización humana.
 
 ## Fuera de alcance
 

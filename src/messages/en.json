@@ -23,6 +23,7 @@
     },
     "items": {
       "dashboard": "Panel",
+      "newOrder": "Nueva orden",
       "ecommerceHome": "Ecommerce",
       "analytics": "Analytics",
       "marketing": "Marketing",
@@ -214,6 +215,122 @@
       "goToLogin": "Ir al inicio de sesión",
       "invalidRole": "Tu cuenta no tiene un rol habilitado para el panel administrativo.",
       "signOut": "Cerrar sesión"
+    }
+  },
+  "orders": {
+    "new": {
+      "title": "Nueva orden",
+      "description": "Registra el ingreso de un equipo para servicio técnico o garantía RMA.",
+      "sections": {
+        "order": "Datos de la orden",
+        "client": "Datos del cliente",
+        "equipment": "Datos del equipo",
+        "reception": "Recepción"
+      },
+      "fields": {
+        "type": "Tipo de orden",
+        "purchaseDocument": "Documento de compra",
+        "clientName": "Nombre del cliente",
+        "clientDocument": "DNI / RUC",
+        "clientWhatsapp": "WhatsApp",
+        "clientEmail": "Correo electrónico",
+        "equipmentName": "Equipo o parte",
+        "equipmentBrand": "Marca",
+        "equipmentModel": "Modelo",
+        "equipmentSerial": "Número de serie",
+        "accessories": "Accesorios entregados",
+        "accessoriesOther": "Otros accesorios",
+        "physicalConditions": "Estado físico",
+        "reportedIssue": "Falla reportada",
+        "observations": "Observaciones"
+      },
+      "placeholders": {
+        "purchaseDocument": "Factura, boleta o constancia",
+        "clientName": "Nombre completo o razón social",
+        "clientDocument": "8 u 11 dígitos",
+        "clientWhatsapp": "959 378 700",
+        "clientEmail": "cliente@correo.com",
+        "equipmentName": "Ej. Laptop, impresora, componente",
+        "equipmentBrand": "Ej. Lenovo",
+        "equipmentModel": "Ej. ThinkPad T14",
+        "equipmentSerial": "Serie del fabricante",
+        "accessoriesOther": "Describe otros accesorios",
+        "reportedIssue": "Describe el problema reportado por el cliente",
+        "observations": "Notas adicionales de recepción"
+      },
+      "help": {
+        "optional": "Opcional",
+        "purchaseDocumentGuarantee": "Obligatorio para garantías RMA.",
+        "whatsapp": "Puedes escribir 9 dígitos o el formato internacional.",
+        "physicalConditions": "Marca al menos una condición. Buen estado no se combina con otras.",
+        "accessories": "Selecciona todo lo que el cliente entrega."
+      },
+      "submit": "Registrar orden",
+      "submitting": "Registrando...",
+      "errors": {
+        "generic": "No se pudo registrar la orden. Inténtalo nuevamente.",
+        "unauthorized": "No tienes permisos para registrar órdenes.",
+        "config": "La URL pública de seguimiento no está configurada (APP_BASE_URL).",
+        "serverValidation": "Revisa los campos marcados."
+      }
+    },
+    "result": {
+      "title": "Orden registrada",
+      "description": "Entrega este enlace al cliente. El token se muestra una sola vez.",
+      "orderNumber": "Número de orden",
+      "trackingLink": "Enlace de seguimiento",
+      "securityNotice": "No guardes este enlace en el navegador ni lo compartas fuera del cliente. Si se pierde, regenera el token desde el panel.",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "copyError": "No se pudo copiar. Selecciona el enlace manualmente.",
+      "print": "Imprimir comprobante",
+      "newOrder": "Registrar otra orden"
+    },
+    "receipt": {
+      "title": "Comprobante de recepción",
+      "orderNumber": "Orden N.º",
+      "receivedAt": "Fecha de ingreso",
+      "type": "Tipo",
+      "client": "Cliente",
+      "document": "DNI / RUC",
+      "whatsapp": "WhatsApp",
+      "email": "Correo",
+      "equipment": "Equipo",
+      "brand": "Marca",
+      "model": "Modelo",
+      "serial": "Serie",
+      "accessories": "Accesorios",
+      "physicalConditions": "Estado físico",
+      "reportedIssue": "Falla reportada",
+      "observations": "Observaciones",
+      "conditionsTitle": "Condiciones generales",
+      "conditionsPending": "Las cuatro condiciones generales del documento original deben ser confirmadas por CYM antes de la impresión definitiva.",
+      "empty": "No registrado",
+      "signature": "Firma del cliente",
+      "dni": "DNI",
+      "tracking": "Seguimiento",
+      "scan": "Escanea para seguir tu orden",
+      "noQr": "QR pendiente de dependencia autorizada",
+      "contact": "Contacto",
+      "address": "Avenida España 2642 - Trujillo",
+      "whatsappValue": "959 378 700",
+      "printHint": "Vista imprimible"
+    },
+    "types": {
+      "service": "Servicio técnico",
+      "guarantee": "Garantía RMA"
+    },
+    "accessories": {
+      "chargerCable": "Cargador / cable",
+      "battery": "Batería",
+      "caseBag": "Funda / maletín",
+      "box": "Caja"
+    },
+    "conditions": {
+      "good": "Buen estado",
+      "scratches": "Rayones",
+      "dentsCracks": "Golpes / grietas",
+      "missingParts": "Faltan piezas"
     }
   },
   "ecommerce": {

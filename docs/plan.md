@@ -23,8 +23,9 @@ Todas las historias inician en `pendiente`.
 
 | Código | Historia | Alcance | Estado |
 | --- | --- | --- | --- |
-| HU-05a | Modelo de orden, correlativo y token | Modelo `Order`, correlativo global, utilidades de token, creación transaccional y pruebas Vitest de esa parte. | pendiente |
-| HU-05b | Ciclo de vida del token y consulta pública | Revocación, regeneración, `requireStaffRole`, auditoría de revocación/regeneración, concurrencia y consulta pública por token con DTO. | pendiente |
+| HU-05a | Modelo de orden, correlativo y token | Modelo `Order`, correlativo global, utilidades de token, creación transaccional y pruebas Vitest de esa parte. | completada |
+| HU-05b | Ciclo de vida del token y consulta pública | Revocación, regeneración, `requireStaffRole`, auditoría de revocación/regeneración, concurrencia y consulta pública por token con DTO. | completada |
+| MVP-1 | Nueva orden y comprobante QR (MVP) | Formulario de recepción, Server Action autorizada, resultado con enlace de seguimiento y comprobante imprimible. QR impreso pendiente de autorización para instalar dependencia. | en curso |
 | Por asignar | Nueva orden | Registro de recepción de equipos/componentes. La acción de creación debe llamar a `requireStaffRole('administracion', 'recepcion')` antes de cualquier escritura y pasar `session.user.id` como `actorId` al servicio de creación de HU-05a (`createdById` nunca proviene del cliente). Incluir pruebas que demuestren que una sesión ausente o un rol no autorizado impide crear órdenes. | pendiente |
 | Por asignar | Lista de órdenes | Listado y consulta interna de órdenes. | pendiente |
 | Por asignar | Comprobante imprimible con QR | Comprobante de recepción con QR de seguimiento. | pendiente |

@@ -1,5 +1,7 @@
 import React from "react";
 
+import type { StaffRole } from "@/lib/auth-roles";
+
 export type MenuType = "main" | "support" | "others";
 
 export interface SubItem {
@@ -16,5 +18,6 @@ export interface NavItem {
   path?: string;
   new?: boolean;
   target?: string;
+  roles?: StaffRole[];
   subItems?: SubItem[];
 }

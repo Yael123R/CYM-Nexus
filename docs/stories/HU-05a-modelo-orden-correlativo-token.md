@@ -1,6 +1,7 @@
 # HU-05a · Modelo de orden, correlativo y token
 
-- **Estado:** pendiente
+- **Estado:** completada
+- **Completada:** 06/12/2026
 - **Fase:** 1 Recepción
 - **Depende de:** HU-02, HU-03b
 - **Continúa en:** HU-05b
@@ -57,35 +58,35 @@ No están confirmados; se implementan provisionalmente hasta validación con CYM
 
 ## Criterios de aceptación
 
-- [ ] El modelo `Order` incluye correlativo único y autoincremental, fecha de ingreso, tipo de ingreso, estado inicial, datos del cliente, datos del equipo, accesorios, condición física, observaciones, falla reportada y asesor que registra.
-- [ ] No existe `responsibleUserId` en `Order`. El asesor que registra se guarda en `createdById`; el técnico asignado queda para la fase 3.
-- [ ] `createdAt` es la fecha de ingreso, automática y no editable; no existe `receivedAt` en el modelo.
-- [ ] `purchaseDocument` existe como texto libre opcional con máximo 100 caracteres y la validación lo exige para `GARANTIA_RMA`.
-- [ ] Los accesorios usan un arreglo de enums opcional y `accessoriesOther` queda como texto opcional.
-- [ ] La condición física usa un arreglo de enums obligatorio, con al menos un valor; `GOOD` no se combina con otros valores.
-- [ ] El correlativo se muestra con mínimo seis dígitos (`000001`) y no se reinicia cada año.
-- [ ] Al crear la orden se genera un token aleatorio de 256 bits (`crypto.randomBytes(32)`, base64url). En la base de datos se guarda solo su hash SHA-256, con índice único. El token en claro nunca se guarda.
-- [ ] La creación de orden, token y evento `GENERATED` ocurre en una misma transacción.
-- [ ] `OrderTokenAudit` incluye `sequence` autoincremental único y los eventos se ordenan por esa columna, no por `createdAt`.
-- [ ] La validación `SERVICIO_TECNICO → INGRESADO` y `GARANTIA_RMA → INGRESADO_GARANTIA` se aplica solo al crear, no como restricción permanente.
-- [ ] `clientWhatsapp` se normaliza a E.164; `+51` solo se antepone a 9 dígitos que empiezan por `9`; el resto debe venir internacional.
-- [ ] `clientDocument` se valida como 8 u 11 dígitos numéricos, sin dígito verificador.
-- [ ] La creación no acepta fecha de ingreso ni `createdById` desde el cliente; el servicio recibe `actorId` ya resuelto y no importa ni llama a `requireStaffRole`.
-- [ ] La acción del formulario, en una historia posterior, resuelve `requireStaffRole` y pasa `session.user.id` como `actorId`.
-- [ ] Las utilidades de token no imprimen el token en logs.
-- [ ] Hay pruebas Vitest unitarias de correlativo, token y validaciones, y pruebas de integración contra PostgreSQL para creación transaccional, persistencia y auditoría de generación.
-- [ ] El guard aborta si `DATABASE_URL_TEST` falta o está vacía, sin usar `DATABASE_URL` como fallback.
-- [ ] El guard aborta si el nombre de la base de pruebas no termina en `_test`.
-- [ ] El guard aborta si el trío normalizado host/puerto/base coincide con el de desarrollo; no aborta por coincidencia solo de host o solo de puerto.
-- [ ] El guard normaliza `localhost`, `127.0.0.1` y `::1`.
-- [ ] El cliente Prisma de pruebas recibe exactamente la URL validada por el guard, no `@/lib/prisma`.
-- [ ] El esquema de pruebas se aplica con `prisma migrate deploy` usando una configuración de Prisma 7 que lee `DATABASE_URL_TEST`.
-- [ ] `DATABASE_URL_TEST` se carga desde `.env.test`, ignorado por git; `.env.example` solo contiene un marcador vacío, nunca valores reales.
-- [ ] La limpieza usa `TRUNCATE TABLE "order_token_audit", "orders" RESTART IDENTITY;` solo sobre esas dos tablas y conserva `user`.
-- [ ] Los usuarios de prueba se crean con Prisma (`user.upsert`) y no con el sign-up deshabilitado.
-- [ ] Las pruebas de concurrencia no se envuelven en una transacción de prueba.
-- [ ] Las pruebas de integración contra la misma base se ejecutan en serie, sin paralelismo entre archivos.
-- [ ] `npm run test`, `npm run lint` y `npm run build` pasan.
+- [x] El modelo `Order` incluye correlativo único y autoincremental, fecha de ingreso, tipo de ingreso, estado inicial, datos del cliente, datos del equipo, accesorios, condición física, observaciones, falla reportada y asesor que registra.
+- [x] No existe `responsibleUserId` en `Order`. El asesor que registra se guarda en `createdById`; el técnico asignado queda para la fase 3.
+- [x] `createdAt` es la fecha de ingreso, automática y no editable; no existe `receivedAt` en el modelo.
+- [x] `purchaseDocument` existe como texto libre opcional con máximo 100 caracteres y la validación lo exige para `GARANTIA_RMA`.
+- [x] Los accesorios usan un arreglo de enums opcional y `accessoriesOther` queda como texto opcional.
+- [x] La condición física usa un arreglo de enums obligatorio, con al menos un valor; `GOOD` no se combina con otros valores.
+- [x] El correlativo se muestra con mínimo seis dígitos (`000001`) y no se reinicia cada año.
+- [x] Al crear la orden se genera un token aleatorio de 256 bits (`crypto.randomBytes(32)`, base64url). En la base de datos se guarda solo su hash SHA-256, con índice único. El token en claro nunca se guarda.
+- [x] La creación de orden, token y evento `GENERATED` ocurre en una misma transacción.
+- [x] `OrderTokenAudit` incluye `sequence` autoincremental único y los eventos se ordenan por esa columna, no por `createdAt`.
+- [x] La validación `SERVICIO_TECNICO → INGRESADO` y `GARANTIA_RMA → INGRESADO_GARANTIA` se aplica solo al crear, no como restricción permanente.
+- [x] `clientWhatsapp` se normaliza a E.164; `+51` solo se antepone a 9 dígitos que empiezan por `9`; el resto debe venir internacional.
+- [x] `clientDocument` se valida como 8 u 11 dígitos numéricos, sin dígito verificador.
+- [x] La creación no acepta fecha de ingreso ni `createdById` desde el cliente; el servicio recibe `actorId` ya resuelto y no importa ni llama a `requireStaffRole`.
+- [x] La acción del formulario, en una historia posterior, resuelve `requireStaffRole` y pasa `session.user.id` como `actorId`.
+- [x] Las utilidades de token no imprimen el token en logs.
+- [x] Hay pruebas Vitest unitarias de correlativo, token y validaciones, y pruebas de integración contra PostgreSQL para creación transaccional, persistencia y auditoría de generación.
+- [x] El guard aborta si `DATABASE_URL_TEST` falta o está vacía, sin usar `DATABASE_URL` como fallback.
+- [x] El guard aborta si el nombre de la base de pruebas no termina en `_test`.
+- [x] El guard aborta si el trío normalizado host/puerto/base coincide con el de desarrollo; no aborta por coincidencia solo de host o solo de puerto.
+- [x] El guard normaliza `localhost`, `127.0.0.1` y `::1`.
+- [x] El cliente Prisma de pruebas recibe exactamente la URL validada por el guard, no `@/lib/prisma`.
+- [x] El esquema de pruebas se aplica con `prisma migrate deploy` usando una configuración de Prisma 7 que lee `DATABASE_URL_TEST`.
+- [x] `DATABASE_URL_TEST` se carga desde `.env.test`, ignorado por git; `.env.example` solo contiene un marcador vacío, nunca valores reales.
+- [x] La limpieza usa `TRUNCATE TABLE "order_token_audit", "orders" RESTART IDENTITY;` solo sobre esas dos tablas y conserva `user`.
+- [x] Los usuarios de prueba se crean con Prisma (`user.upsert`) y no con el sign-up deshabilitado.
+- [x] Las pruebas de concurrencia no se envuelven en una transacción de prueba.
+- [x] Las pruebas de integración contra la misma base se ejecutan en serie, sin paralelismo entre archivos.
+- [x] `npm run test`, `npm run lint` y `npm run build` pasan.
 
 ## Modelo de datos propuesto
 
@@ -325,22 +326,22 @@ Pruebas de integración:
 
 ## Tareas
 
-- [ ] Las preguntas abiertas no bloquean la implementación; se resuelven con CYM en paralelo.
-- [ ] Documentar `DATABASE_URL_TEST` en `.env.example` solo como marcador vacío; la URL real vive en `.env.test`, ignorado por git.
-- [ ] Instalar y configurar Vitest, sus scripts, `prisma.test.config.ts`, la base `cym_test` y el guard estricto.
-- [ ] Verificar el guard con `DATABASE_URL_TEST` ausente/vacía, base sin `_test`, trío idéntico a desarrollo, coincidencia solo de host, coincidencia solo de puerto y variantes de `localhost`.
-- [ ] Comprobar que el cliente Prisma de pruebas usa exactamente la URL devuelta por el guard.
-- [ ] Configurar `prisma migrate deploy` para `cym_test`, la limpieza con `TRUNCATE` solo de `orders` y `order_token_audit`, y la ejecución serial de integración.
-- [ ] Crear los usuarios de staff de prueba con Prisma (`user.upsert`) y conservar `user` durante la limpieza.
-- [ ] Crear la función de formato del correlativo y sus pruebas.
-- [ ] Crear las utilidades de generación y hash del token y sus pruebas.
-- [ ] Añadir enums, `Order`, `OrderTokenAudit` y relaciones en `prisma/schema.prisma`.
-- [ ] Generar la migración con `prisma migrate dev --create-only`, revisar el SQL y detenerse antes de aplicarla; verificar que `physicalConditions` no admita `NULL`. Documentar como opción, no obligatoria, un `CHECK` de al menos un elemento.
-- [ ] Crear la validación de cliente, equipo, tipo, estado, `purchaseDocument`, accesorios y estado físico.
-- [ ] Implementar la creación transaccional con token y evento `GENERATED`, recibiendo `actorId` ya resuelto y sin importar `requireStaffRole`.
-- [ ] Ejecutar las pruebas de integración contra `cym_test`, sin transacciones de prueba en concurrencia.
-- [ ] Ejecutar `npm run test`, `npm run lint` y `npm run build`.
-- [ ] Actualizar `docs/progress.md` y marcar la historia como completada solo con autorización humana.
+- [x] Las preguntas abiertas no bloquean la implementación; se resuelven con CYM en paralelo.
+- [x] Documentar `DATABASE_URL_TEST` en `.env.example` solo como marcador vacío; la URL real vive en `.env.test`, ignorado por git.
+- [x] Instalar y configurar Vitest, sus scripts, `prisma.test.config.ts`, la base `cym_test` y el guard estricto.
+- [x] Verificar el guard con `DATABASE_URL_TEST` ausente/vacía, base sin `_test`, trío idéntico a desarrollo, coincidencia solo de host, coincidencia solo de puerto y variantes de `localhost`.
+- [x] Comprobar que el cliente Prisma de pruebas usa exactamente la URL devuelta por el guard.
+- [x] Configurar `prisma migrate deploy` para `cym_test`, la limpieza con `TRUNCATE` solo de `orders` y `order_token_audit`, y la ejecución serial de integración.
+- [x] Crear los usuarios de staff de prueba con Prisma (`user.upsert`) y conservar `user` durante la limpieza.
+- [x] Crear la función de formato del correlativo y sus pruebas.
+- [x] Crear las utilidades de generación y hash del token y sus pruebas.
+- [x] Añadir enums, `Order`, `OrderTokenAudit` y relaciones en `prisma/schema.prisma`.
+- [x] Generar la migración con `prisma migrate dev --create-only`, revisar el SQL y detenerse antes de aplicarla; verificar que `physicalConditions` no admita `NULL`. Documentar como opción, no obligatoria, un `CHECK` de al menos un elemento.
+- [x] Crear la validación de cliente, equipo, tipo, estado, `purchaseDocument`, accesorios y estado físico.
+- [x] Implementar la creación transaccional con token y evento `GENERATED`, recibiendo `actorId` ya resuelto y sin importar `requireStaffRole`.
+- [x] Ejecutar las pruebas de integración contra `cym_test`, sin transacciones de prueba en concurrencia.
+- [x] Ejecutar `npm run test`, `npm run lint` y `npm run build`.
+- [x] Actualizar `docs/progress.md` y marcar la historia como completada solo con autorización humana.
 
 ## Fuera de alcance
 

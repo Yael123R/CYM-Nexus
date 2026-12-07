@@ -6,8 +6,10 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { usePathname } from "@/i18n/navigation";
+import type { StaffRole } from "@/lib/auth-roles";
 import { useState } from "react";
 import { navItems, othersItems, supportItems } from "./data";
+import { canAccessNavItem } from "./role-filter";
 import AppSidebarHeader from "./sidebar-header";
 import SidebarNavGroup from "./sidebar-nav-group";
 import SidebarWidget from "./sidebar-widget";
@@ -37,7 +39,7 @@ const findMatchingSubmenu = (path: string) => {
   return null;
 };
 
-export default function AppSidebar() {
+export default function AppSidebar({ role }: { role: StaffRole }) {
   const { open, isMobile, isHovered } = useSidebar();
   const pathname = usePathname();
 
@@ -67,12 +69,15 @@ export default function AppSidebar() {
     });
   };
 
-  const activeSections = menuSections.filter(
-    (section) => section.items.length > 0,
-  );
+  const activeSections = menuSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => canAccessNavItem(item, role)),
+    }))
+    .filter((section) => section.items.length > 0);
 
   return (
-    <Sidebar side="left" collapsible="icon">
+    <Sidebar side="left" collapsible="icon" className="print:hidden">
       <AppSidebarHeader showContent={showContent} />
 
       <SidebarContent className="overflow-y-auto px-5 duration-300 ease-linear">
