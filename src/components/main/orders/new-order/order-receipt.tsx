@@ -13,6 +13,10 @@ import type { OrderReceiptData } from "@/lib/orders/new-order-types";
 import { formatCorrelativo } from "@/lib/orders/order-correlativo";
 import { formatDate } from "@/utils";
 
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+
 const accessoryLabelKeys: Record<Accessory, string> = {
   [Accessory.CHARGER_CABLE]: "accessories.chargerCable",
   [Accessory.BATTERY]: "accessories.battery",
@@ -39,8 +43,8 @@ interface ReceiptRowProps {
 
 function ReceiptRow({ label, value }: ReceiptRowProps) {
   return (
-    <div className="grid grid-cols-[8.5rem_1fr] gap-3 border-b border-gray-200 py-1.5 text-sm last:border-b-0">
-      <dt className="font-medium text-gray-600">{label}</dt>
+    <div className="grid break-inside-avoid grid-cols-[6.5rem_1fr] gap-2 border-b border-gray-200 py-1.5 text-xs last:border-b-0">
+      <dt className="font-semibold text-[#0F172A]">{label}</dt>
       <dd className="whitespace-pre-wrap text-gray-950">{value}</dd>
     </div>
   );
@@ -51,6 +55,37 @@ export default function OrderReceipt({
   trackingUrl,
 }: OrderReceiptProps) {
   const t = useTranslations("orders");
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [qrError, setQrError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    QRCode.toDataURL(trackingUrl, {
+      errorCorrectionLevel: "M",
+      margin: 1,
+      width: 180,
+      color: {
+        dark: "#0F172A",
+        light: "#FFFFFF",
+      },
+    })
+      .then((dataUrl) => {
+        if (!cancelled) {
+          setQrDataUrl(dataUrl);
+          setQrError(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setQrError(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [trackingUrl]);
   const noData = t("receipt.empty");
   const typeLabel =
     order.type === OrderType.GARANTIA_RMA
@@ -68,11 +103,13 @@ export default function OrderReceipt({
   }
 
   return (
-    <article className="print-receipt mx-auto w-full max-w-3xl bg-white p-6 text-gray-950 sm:p-10">
-      <header className="flex flex-col gap-4 border-b-2 border-gray-900 pb-5 sm:flex-row sm:items-start sm:justify-between">
-        <CymBrand size="lg" nameClassName="text-gray-950" />
+    <article className="print-receipt mx-auto w-full max-w-3xl bg-white p-3 text-gray-950">
+      <header className="flex flex-col gap-2 border-b-4 border-[#E31E24] bg-[#0F172A] p-5 text-white sm:flex-row sm:items-start sm:justify-between">
+        <CymBrand size="lg" nameClassName="text-white" />
         <div className="text-sm sm:text-end">
-          <p className="font-semibold">CYM Computadoras e Ingeniería SAC</p>
+          <p className="font-semibold text-white">
+            CYM Computadoras e Ingeniería SAC
+          </p>
           <p>{t("receipt.address")}</p>
           <p>
             {t("receipt.contact")}: {t("receipt.whatsappValue")}
@@ -80,12 +117,12 @@ export default function OrderReceipt({
         </div>
       </header>
 
-      <div className="mt-5 flex flex-col gap-2 border-b border-gray-300 pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mt-3 flex flex-col gap-2 border-b border-gray-300 pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
+          <p className="text-xs font-bold tracking-wide text-[#E31E24] uppercase">
             {t("receipt.title")}
           </p>
-          <p className="text-2xl font-bold">
+          <p className="text-2xl font-bold text-[#0F172A]">
             {t("receipt.orderNumber")} {formatCorrelativo(order.correlativo)}
           </p>
         </div>
@@ -101,7 +138,7 @@ export default function OrderReceipt({
         </div>
       </div>
 
-      <dl className="mt-6">
+      <dl className="mt-3 grid grid-cols-2 gap-x-5">
         <ReceiptRow label={t("receipt.client")} value={order.clientName} />
         <ReceiptRow
           label={t("receipt.document")}
@@ -121,7 +158,10 @@ export default function OrderReceipt({
             value={order.purchaseDocument}
           />
         )}
-        <ReceiptRow label={t("receipt.equipment")} value={order.equipmentName} />
+        <ReceiptRow
+          label={t("receipt.equipment")}
+          value={order.equipmentName}
+        />
         <ReceiptRow
           label={t("receipt.brand")}
           value={order.equipmentBrand ?? noData}
@@ -152,25 +192,60 @@ export default function OrderReceipt({
         />
       </dl>
 
-      <section className="mt-6 border border-gray-300 p-4">
-        <h3 className="text-sm font-semibold">{t("receipt.conditionsTitle")}</h3>
-        <p className="mt-2 text-sm leading-6 text-gray-700">
-          {t("receipt.conditionsPending")}
-        </p>
+      <section className="mt-4 border border-gray-300 p-4">
+        <h3 className="border-b border-[#E31E24] pb-1 text-sm font-bold text-[#E31E24]">
+          {t("receipt.conditionsTitle")}
+        </h3>
+        <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs leading-5 text-gray-700">
+          <li>
+            <strong>Respaldo de información:</strong> CYM Computadoras no se
+            responsabiliza por la pérdida de datos, software o archivos
+            almacenados; el cliente declara haber realizado su copia de
+            seguridad antes del ingreso.
+          </li>
+          <li>
+            <strong>Diagnóstico y aprobación:</strong> Todo presupuesto o
+            resolución de garantía será notificado al WhatsApp registrado para
+            su aprobación antes de proceder con la reparación.
+          </li>
+          <li>
+            <strong>Garantía (RMA):</strong> Sujeta a evaluación técnica.
+            Equipos con daños físicos, humedad, manipulación externa o fallas de
+            software no aplican a cobertura de garantía.
+          </li>
+          <li>
+            <strong>Plazo de recojo:</strong> Pasados 30 días calendario desde
+            el aviso de entrega sin ser recogido, se cobrará almacenaje; pasados
+            90 días, la empresa no asume responsabilidad por el bien.
+          </li>
+        </ol>
       </section>
 
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
-        <section className="border border-gray-300 p-4">
-          <h3 className="text-sm font-semibold">{t("receipt.tracking")}</h3>
+      <div className="mt-4 grid break-inside-avoid-page gap-6 sm:grid-cols-2">
+        <section className="receipt-tracking border border-gray-300 p-4">
+          <h3 className="text-sm font-bold text-[#E31E24]">
+            {t("receipt.tracking")}
+          </h3>
           <p className="mt-1 text-xs text-gray-600">{t("receipt.scan")}</p>
-          <div className="mt-3 flex min-h-32 items-center justify-center border border-dashed border-gray-400 p-3 text-center text-sm text-gray-600">
-            {t("receipt.noQr")}
+          <div className="receipt-qr mt-3 flex min-h-44 items-center justify-center border border-dashed border-gray-400 p-3 text-center text-sm text-gray-600">
+            {qrDataUrl ? (
+              <Image
+                src={qrDataUrl}
+                alt={t("receipt.scan")}
+                width={180}
+                height={180}
+                unoptimized
+                className="receipt-qr-image h-40 w-40"
+              />
+            ) : (
+              <p>{qrError ? t("receipt.noQr") : t("receipt.qrLoading")}</p>
+            )}
           </div>
-          <p className="mt-3 break-all text-xs text-gray-700">{trackingUrl}</p>
+          <p className="mt-3 text-xs break-all text-gray-700">{trackingUrl}</p>
         </section>
 
         <section className="flex flex-col justify-end border border-gray-300 p-4">
-          <div className="space-y-6">
+          <div className="space-y-8">
             <div className="border-t border-gray-500 pt-2 text-sm">
               {t("receipt.signature")}
             </div>
@@ -181,7 +256,7 @@ export default function OrderReceipt({
         </section>
       </div>
 
-      <Separator className="mt-6 bg-gray-300" />
+      <Separator className="mt-3 bg-gray-300" />
       <p className="mt-3 text-center text-xs text-gray-500">
         {t("receipt.printHint")}
       </p>

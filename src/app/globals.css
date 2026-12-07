@@ -842,3 +842,42 @@ pre[class*="language-"].line-numbers {
     min-width: 580px;
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 8mm;
+  }
+
+  .print-receipt {
+    max-width: none !important;
+    padding: 4px !important;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  
+  .receipt-tracking {
+    padding: 14px !important;
+  }
+  
+  .receipt-qr {
+    min-height: 0 !important;
+    margin-top: 10px !important;
+    padding: 8px !important;
+  }
+  
+  .receipt-qr-image {
+    width: 148px !important;
+    height: 148px !important;
+  }
+  
+  .receipt-tracking > p:last-child {
+    margin-top: 10px !important;
+    font-size: 10px !important;
+  }
+
+  .print-receipt .break-inside-avoid-page {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
