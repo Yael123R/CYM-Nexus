@@ -23,6 +23,7 @@
     },
     "items": {
       "dashboard": "Panel",
+      "orders": "Órdenes",
       "newOrder": "Nueva orden",
       "ecommerceHome": "Ecommerce",
       "analytics": "Analytics",
@@ -321,6 +322,10 @@
       "service": "Servicio técnico",
       "guarantee": "Garantía RMA"
     },
+    "statuses": {
+      "received": "Ingresado",
+      "receivedGuarantee": "Ingresado (garantía)"
+    },
     "accessories": {
       "chargerCable": "Cargador / cable",
       "battery": "Batería",
@@ -332,6 +337,74 @@
       "scratches": "Rayones",
       "dentsCracks": "Golpes / grietas",
       "missingParts": "Faltan piezas"
+    },
+    "list": {
+      "title": "Órdenes",
+      "description": "Consulta y da seguimiento a las órdenes registradas.",
+      "searchPlaceholder": "Buscar por número, cliente, DNI/RUC o serie",
+      "search": "Buscar",
+      "clear": "Limpiar filtros",
+      "filters": {
+        "type": "Tipo",
+        "status": "Estado",
+        "allTypes": "Todos los tipos",
+        "allStatuses": "Todos los estados"
+      },
+      "columns": {
+        "order": "Orden",
+        "date": "Fecha",
+        "client": "Cliente",
+        "document": "DNI / RUC",
+        "equipment": "Equipo",
+        "serial": "Serie",
+        "type": "Tipo",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "view": "Ver detalle",
+      "newOrder": "Nueva orden",
+      "empty": {
+        "title": "No hay órdenes",
+        "description": "No se encontraron órdenes con los filtros seleccionados."
+      },
+      "pagination": {
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "page": "Página {page} de {total}",
+        "summary": "{count, plural, =0 {Sin órdenes} one {1 orden} other {# órdenes}}"
+      }
+    },
+    "detail": {
+      "title": "Detalle de la orden",
+      "orderNumber": "Orden N.º {number}",
+      "back": "Volver a órdenes",
+      "sections": {
+        "order": "Datos de la orden",
+        "client": "Datos del cliente",
+        "equipment": "Datos del equipo",
+        "reception": "Recepción"
+      },
+      "fields": {
+        "receivedAt": "Fecha de ingreso",
+        "type": "Tipo",
+        "status": "Estado",
+        "purchaseDocument": "Documento de compra",
+        "createdBy": "Registrado por",
+        "clientName": "Cliente",
+        "clientDocument": "DNI / RUC",
+        "clientWhatsapp": "WhatsApp",
+        "clientEmail": "Correo",
+        "equipmentName": "Equipo o parte",
+        "equipmentBrand": "Marca",
+        "equipmentModel": "Modelo",
+        "equipmentSerial": "Número de serie",
+        "accessories": "Accesorios",
+        "accessoriesOther": "Otros accesorios",
+        "physicalConditions": "Estado físico",
+        "reportedIssue": "Falla reportada",
+        "observations": "Observaciones"
+      },
+      "none": "No registrado"
     }
   },
   "ecommerce": {
