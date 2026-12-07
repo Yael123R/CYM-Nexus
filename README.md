@@ -152,10 +152,10 @@ El panel administrativo usa Better Auth con correo y contraseña. El registro p�
    SEED_ADMIN_NAME="Administrador CYM"
    SEED_ADMIN_EMAIL="admin@cym.local"
    SEED_ADMIN_PASSWORD="<contraseña-local>"
-   SEED_ADMIN_ROLE="administracion"
+   SEED_ADMIN_ROLE="superadmin"
    ```
 
-   `SEED_ADMIN_ROLE` es opcional y usa `administracion` por defecto. Los roles disponibles son `administracion`, `recepcion`, `tecnico`, `caja` y `logistica`.
+   `SEED_ADMIN_ROLE` es opcional y usa `superadmin` por defecto. Los roles disponibles son `personal` y `superadmin`.
 
 3. Aplica la migración y ejecuta el seed:
 

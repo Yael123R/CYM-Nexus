@@ -57,7 +57,7 @@ Caché de sesión en cookie:
 4. Se puede regenerar un token aunque el anterior esté revocado. El token anterior queda invalidado.
 5. El token no expira. El comportamiento después de `ENTREGADO` queda como pregunta abierta.
 6. Una garantía derivada a Servicio Técnico conserva el mismo número de orden y el mismo QR; solo cambia su clasificación. `DERIVADO_A_SERVICIO` pertenece a una fase posterior.
-7. `requireStaffRole` permite únicamente los roles `administracion` y `recepcion`, verifica la sesión en el servidor y se usa antes de revocar o regenerar la orden; la historia del formulario lo usará antes de crear.
+7. `requireStaffRole` permite únicamente los roles `personal` y `superadmin`, verifica la sesión en el servidor y se usa antes de revocar o regenerar la orden; la historia del formulario lo usará antes de crear.
 8. La auditoría de revocación y regeneración registra acción, actor, versión vigente del token y fecha. La tabla `OrderTokenAudit` y el evento `GENERATED` vienen de HU-05a.
 9. Revocación y regeneración se serializan por orden mediante bloqueo de fila o una estrategia atómica equivalente dentro de una transacción. Cada operación lee y modifica el estado vigente de la orden en esa misma transacción.
 10. La auditoría de cada operación se registra dentro de la misma transacción que modifica el token.
@@ -98,7 +98,7 @@ No están confirmados; se implementan provisionalmente hasta validación con CYM
 
 ### Revocación
 
-- [x] `revokeTrackingToken` exige `requireStaffRole("administracion", "recepcion")`.
+- [x] `revokeTrackingToken` exige `requireStaffRole("personal", "superadmin")`.
 - [x] La revocación se permite en cualquier estado de la orden y no se condiciona por estado.
 - [x] Si la orden no existe, devuelve un error genérico que no distingue causas y no crea auditoría.
 - [x] No recibe ni condiciona por `expectedVersion`; actúa sobre el token vigente de la orden.
@@ -113,7 +113,7 @@ No están confirmados; se implementan provisionalmente hasta validación con CYM
 
 ### Regeneración
 
-- [x] `regenerateTrackingToken` exige `requireStaffRole("administracion", "recepcion")`.
+- [x] `regenerateTrackingToken` exige `requireStaffRole("personal", "superadmin")`.
 - [x] La regeneración se permite en cualquier estado de la orden y no se condiciona por estado.
 - [x] Recibe `expectedVersion`, la versión del token que el usuario vio.
 - [x] `expectedVersion` debe ser un entero mayor o igual a 1; si falta o es inválido, responde con un error controlado antes de abrir la transacción.
@@ -135,7 +135,7 @@ No están confirmados; se implementan provisionalmente hasta validación con CYM
 - [x] `requireStaffRole` usa la firma canónica `requireStaffRole(...allowedRoles: StaffRole[]): Promise<CurrentSession>`; HU-05b implementa el helper y deja lista la firma. La conexión con la creación ocurre en la historia del formulario.
 - [x] `requireStaffRole` verifica sesión, rol y ban activo en el servidor, no solo en el cliente.
 - [x] Rechaza una sesión ausente, un rol no permitido o un usuario con ban activo antes de consultar o modificar la orden.
-- [x] `administracion` y `recepcion` pueden revocar y regenerar; la creación usará los mismos roles en la historia del formulario.
+- [x] `personal` y `superadmin` pueden revocar y regenerar; la creación usará los mismos roles en la historia del formulario.
 - [x] `createdById`/`actorId` nunca proviene de un campo enviado por el cliente; la historia del formulario lo obtiene de `session.user.id`.
 - [x] El actor de auditoría se obtiene de la misma sesión autenticada.
 - [x] HU-05b deja listo `requireStaffRole` y lo conecta solo a revocación/regeneración; la conexión con la creación transaccional ocurre en la historia del formulario.
@@ -303,7 +303,7 @@ La configuración de Vitest y la base `cym_test` se crean en HU-05a. HU-05b reut
 
 Pruebas unitarias:
 
-- `requireStaffRole` acepta `administracion` y `recepcion`, y rechaza el resto.
+- `requireStaffRole` acepta `personal` y `superadmin`, y rechaza el resto.
 - `requireStaffRole` rechaza un usuario con ban activo aunque su sesión siga existiendo.
 - Revocación idempotente no genera un segundo evento.
 - Revocación no recibe `expectedVersion` y no incrementa `trackingTokenVersion`.

@@ -1,10 +1,12 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import type { OrderStatus } from "@/generated/prisma/enums";
 
 export type AdminOrderDetail = {
   id: string;
   correlativo: number;
   type: "SERVICIO_TECNICO" | "GARANTIA_RMA";
-  status: "INGRESADO" | "INGRESADO_GARANTIA";
+  status: OrderStatus;
+  statusUpdatedAt: Date;
   purchaseDocument: string | null;
   clientName: string;
   clientDocument: string;
@@ -22,6 +24,8 @@ export type AdminOrderDetail = {
   reportedIssue: string;
   observations: string | null;
   createdAt: Date;
+  trackingTokenVersion: number;
+  trackingTokenRevokedAt: Date | null;
   createdByName: string;
 };
 
@@ -30,6 +34,7 @@ export const adminOrderDetailSelect = {
   correlativo: true,
   type: true,
   status: true,
+  statusUpdatedAt: true,
   purchaseDocument: true,
   clientName: true,
   clientDocument: true,
@@ -45,6 +50,8 @@ export const adminOrderDetailSelect = {
   reportedIssue: true,
   observations: true,
   createdAt: true,
+  trackingTokenVersion: true,
+  trackingTokenRevokedAt: true,
   createdBy: {
     select: {
       name: true,
@@ -65,7 +72,7 @@ export async function getAdminOrderDetailById(
   }
 
   const order = await db.order.findUnique({
-    where: { id },
+    where: { id, deletedAt: null },
     select: adminOrderDetailSelect,
   });
 

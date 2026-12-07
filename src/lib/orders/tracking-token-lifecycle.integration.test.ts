@@ -34,7 +34,7 @@ async function setupOrder(overrides: Record<string, unknown> = {}): Promise<{
   trackingToken: string;
 }> {
   const prisma = getTestPrisma();
-  const actor = await createTestStaffUser("recepcion");
+  const actor = await createTestStaffUser("personal");
   const result = await createOrder(prisma, actor.id, {
     ...serviceOrder,
     ...overrides,

@@ -10,7 +10,6 @@ import { DEFAULT_STAFF_ROLE, isStaffRole } from "@/lib/auth-roles";
 import { prisma } from "@/lib/prisma";
 
 const secret = process.env.BETTER_AUTH_SECRET;
-const baseURL = process.env.BETTER_AUTH_URL;
 
 if (!secret) {
   throw new Error(
@@ -18,15 +17,17 @@ if (!secret) {
   );
 }
 
-if (!baseURL) {
-  throw new Error(
-    "BETTER_AUTH_URL no está definida. Copia .env.example a .env y configura la URL base.",
-  );
-}
-
 export const auth = betterAuth({
   secret,
-  baseURL,
+  baseURL: {
+    allowedHosts: [
+      "localhost:3000",
+      "127.0.0.1:3000",
+      "192.168.1.58:3000",
+      "172.19.128.1:3000",
+    ],
+    protocol: "http",
+  },
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),

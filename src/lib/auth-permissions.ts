@@ -8,9 +8,6 @@ const statement = {
 export const ac = createAccessControl(statement);
 
 export const staffRoles = {
-  administracion: ac.newRole({}),
-  recepcion: ac.newRole({}),
-  tecnico: ac.newRole({}),
-  caja: ac.newRole({}),
-  logistica: ac.newRole({}),
+  personal: ac.newRole({}),
+  superadmin: ac.newRole({}),
 };

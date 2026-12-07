@@ -4,17 +4,22 @@ import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Accessory,
-  OrderStatus,
   OrderType,
   PhysicalCondition,
 } from "@/generated/prisma/enums";
 import { Link } from "@/i18n/navigation";
-import { ArrowLeftIcon } from "@/icons";
+import { ArrowLeftIcon, PrinterIcon } from "@/icons";
 import type { AdminOrderDetail } from "@/lib/orders/admin-order-detail";
 import { formatCorrelativo } from "@/lib/orders/order-correlativo";
+import {
+  getOrderStatusKey,
+  getOrderStatusTone,
+} from "@/lib/orders/order-status";
 import { cn, formatDate } from "@/utils";
 import { useTranslations } from "next-intl";
+import DeleteOrderAction from "./delete-order-action";
 import DetailRow from "./detail-row";
+import TrackingLinkActions from "./tracking-link-actions";
 
 const accessoryLabelKeys: Record<Accessory, string> = {
   [Accessory.CHARGER_CABLE]: "accessories.chargerCable",
@@ -32,6 +37,8 @@ const conditionLabelKeys: Record<PhysicalCondition, string> = {
 
 interface OrderDetailProps {
   order: AdminOrderDetail;
+  canDeleteOrder: boolean;
+  canAdvanceStatus: boolean;
 }
 
 function Section({
@@ -76,13 +83,13 @@ function TagList({
   );
 }
 
-export default function OrderDetail({ order }: OrderDetailProps) {
+export default function OrderDetail({
+  order,
+  canDeleteOrder,
+}: OrderDetailProps) {
   const t = useTranslations("orders");
   const typeKey = order.type === OrderType.GARANTIA_RMA ? "guarantee" : "service";
-  const statusKey =
-    order.status === OrderStatus.INGRESADO_GARANTIA
-      ? "receivedGuarantee"
-      : "received";
+  const statusKey = getOrderStatusKey(order.status);
   const none = t("detail.none");
   const orderNumber = formatCorrelativo(order.correlativo);
 
@@ -97,18 +104,40 @@ export default function OrderDetail({ order }: OrderDetailProps) {
             <h3 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
               {t("detail.orderNumber", { number: orderNumber })}
             </h3>
-            <StatusBadge status="pending" label={t(`statuses.${statusKey}`)} />
+            <StatusBadge
+              status={getOrderStatusTone(order.status)}
+              label={t(`statuses.${statusKey}`)}
+            />
           </div>
         </div>
 
-        <Link
-          href="/admin/ordenes"
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-fit")}
-        >
-          <ArrowLeftIcon className="size-4 rtl:rotate-180" />
-          {t("detail.back")}
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href={`/admin/ordenes/${order.id}/comprobante`}
+            className={cn(buttonVariants({ size: "sm" }), "w-fit")}
+          >
+            <PrinterIcon className="size-4" />
+            {t("detail.viewReceipt")}
+          </Link>
+          <Link
+            href="/admin/ordenes"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "w-fit",
+            )}
+          >
+            <ArrowLeftIcon className="size-4 rtl:rotate-180" />
+            {t("detail.back")}
+          </Link>
+        </div>
       </div>
+
+      <TrackingLinkActions
+        orderId={order.id}
+        orderNumber={orderNumber}
+        trackingTokenVersion={order.trackingTokenVersion}
+        isRevoked={order.trackingTokenRevokedAt !== null}
+      />
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Section title={t("detail.sections.order")}>
@@ -120,6 +149,10 @@ export default function OrderDetail({ order }: OrderDetailProps) {
           <DetailRow
             label={t("detail.fields.status")}
             value={t(`statuses.${statusKey}`)}
+          />
+          <DetailRow
+            label={t("detail.fields.statusUpdatedAt")}
+            value={formatDate(order.statusUpdatedAt)}
           />
           <DetailRow
             label={t("detail.fields.purchaseDocument")}
@@ -203,6 +236,10 @@ export default function OrderDetail({ order }: OrderDetailProps) {
           />
         </Section>
       </div>
+
+      {canDeleteOrder ? (
+        <DeleteOrderAction orderId={order.id} orderNumber={orderNumber} />
+      ) : null}
     </div>
   );
 }

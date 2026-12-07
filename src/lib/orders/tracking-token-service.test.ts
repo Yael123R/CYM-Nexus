@@ -28,7 +28,7 @@ beforeEach(() => {
   mocks.revokeForActor.mockReset();
   mocks.regenerateForActor.mockReset();
   mocks.requireStaffRole.mockResolvedValue({
-    role: "recepcion",
+    role: "personal",
     user: { id: "actor-1" },
   });
   mocks.revokeForActor.mockResolvedValue({ revoked: true });
@@ -42,8 +42,8 @@ describe("tracking token services", () => {
     });
 
     expect(mocks.requireStaffRole).toHaveBeenCalledWith(
-      "administracion",
-      "recepcion",
+      "personal",
+      "superadmin",
     );
     expect(mocks.revokeForActor).toHaveBeenCalledWith(
       mocks.prisma,
@@ -58,8 +58,8 @@ describe("tracking token services", () => {
     });
 
     expect(mocks.requireStaffRole).toHaveBeenCalledWith(
-      "administracion",
-      "recepcion",
+      "personal",
+      "superadmin",
     );
     expect(mocks.regenerateForActor).toHaveBeenCalledWith(
       mocks.prisma,

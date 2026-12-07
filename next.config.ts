@@ -4,6 +4,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    "192.168.1.58",
+    "172.19.128.1",
+  ],
+
   /* config options here */
   webpack(config) {
     config.module.rules.push({

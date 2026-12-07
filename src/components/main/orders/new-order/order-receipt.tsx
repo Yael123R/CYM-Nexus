@@ -33,12 +33,18 @@ const conditionLabelKeys: Record<PhysicalCondition, string> = {
 
 interface OrderReceiptProps {
   order: OrderReceiptData;
-  trackingUrl: string;
+  trackingUrl: string | null;
 }
 
 interface ReceiptRowProps {
   label: string;
   value: string;
+}
+
+interface QrState {
+  url: string;
+  dataUrl: string | null;
+  error: boolean;
 }
 
 function ReceiptRow({ label, value }: ReceiptRowProps) {
@@ -55,10 +61,13 @@ export default function OrderReceipt({
   trackingUrl,
 }: OrderReceiptProps) {
   const t = useTranslations("orders");
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-  const [qrError, setQrError] = useState(false);
+  const [qr, setQr] = useState<QrState | null>(null);
 
   useEffect(() => {
+    if (!trackingUrl) {
+      return;
+    }
+
     let cancelled = false;
 
     QRCode.toDataURL(trackingUrl, {
@@ -72,13 +81,12 @@ export default function OrderReceipt({
     })
       .then((dataUrl) => {
         if (!cancelled) {
-          setQrDataUrl(dataUrl);
-          setQrError(false);
+          setQr({ url: trackingUrl, dataUrl, error: false });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setQrError(true);
+          setQr({ url: trackingUrl, dataUrl: null, error: true });
         }
       });
 
@@ -86,6 +94,9 @@ export default function OrderReceipt({
       cancelled = true;
     };
   }, [trackingUrl]);
+
+  const qrDataUrl = qr?.url === trackingUrl ? qr.dataUrl : null;
+  const qrError = qr?.url === trackingUrl ? qr.error : false;
   const noData = t("receipt.empty");
   const typeLabel =
     order.type === OrderType.GARANTIA_RMA
@@ -226,22 +237,32 @@ export default function OrderReceipt({
           <h3 className="text-sm font-bold text-[#E31E24]">
             {t("receipt.tracking")}
           </h3>
-          <p className="mt-1 text-xs text-gray-600">{t("receipt.scan")}</p>
-          <div className="receipt-qr mt-3 flex min-h-44 items-center justify-center border border-dashed border-gray-400 p-3 text-center text-sm text-gray-600">
-            {qrDataUrl ? (
-              <Image
-                src={qrDataUrl}
-                alt={t("receipt.scan")}
-                width={180}
-                height={180}
-                unoptimized
-                className="receipt-qr-image h-40 w-40"
-              />
-            ) : (
-              <p>{qrError ? t("receipt.noQr") : t("receipt.qrLoading")}</p>
-            )}
-          </div>
-          <p className="mt-3 text-xs break-all text-gray-700">{trackingUrl}</p>
+          {trackingUrl ? (
+            <>
+              <p className="mt-1 text-xs text-gray-600">{t("receipt.scan")}</p>
+              <div className="receipt-qr mt-3 flex min-h-44 items-center justify-center border border-dashed border-gray-400 p-3 text-center text-sm text-gray-600">
+                {qrDataUrl ? (
+                  <Image
+                    src={qrDataUrl}
+                    alt={t("receipt.scan")}
+                    width={180}
+                    height={180}
+                    unoptimized
+                    className="receipt-qr-image h-40 w-40"
+                  />
+                ) : (
+                  <p>{qrError ? t("receipt.noQr") : t("receipt.qrLoading")}</p>
+                )}
+              </div>
+              <p className="mt-3 text-xs break-all text-gray-700">
+                {trackingUrl}
+              </p>
+            </>
+          ) : (
+            <p className="mt-2 text-xs leading-5 text-gray-600">
+              {t("receipt.noTracking")}
+            </p>
+          )}
         </section>
 
         <section className="flex flex-col justify-end border border-gray-300 p-4">

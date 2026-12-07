@@ -282,7 +282,7 @@ const prisma = new PrismaClient({
 - El setup de integración carga `.env` solo para que el guard compare `DATABASE_URL`, y `.env.test` para `DATABASE_URL_TEST`. La conexión del cliente y del CLI usa únicamente `DATABASE_URL_TEST`.
 - El esquema de pruebas se aplica con `npx prisma migrate deploy --config prisma.test.config.ts`. No se usa `prisma migrate dev` contra `cym_test`.
 - La misma variable validada por el guard es la que recibe el cliente Prisma de pruebas; así se evita validar una URL y conectar otra.
-- Los usuarios de prueba se crean directamente con Prisma (`user.upsert` por email) con `id`, `name`, `email` único, `emailVerified`, `role` (`administracion` o `recepcion`) y `banned: false`. No se usa el sign-up de Better Auth, que está deshabilitado. Las pruebas de creación/auditoría no necesitan sesión; las de `requireStaffRole` en HU-05b definirán su propio helper de sesión. La limpieza no borra `user`.
+- Los usuarios de prueba se crean directamente con Prisma (`user.upsert` por email) con `id`, `name`, `email` único, `emailVerified`, `role` (`personal` o `superadmin`) y `banned: false`. No se usa el sign-up de Better Auth, que está deshabilitado. Las pruebas de creación/auditoría no necesitan sesión; las de `requireStaffRole` en HU-05b definirán su propio helper de sesión. La limpieza no borra `user`.
 
 ### Limpieza y ejecución
 

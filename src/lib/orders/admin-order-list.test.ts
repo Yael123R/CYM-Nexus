@@ -73,6 +73,7 @@ describe("buildAdminOrderListWhere", () => {
 
   it("busca por número, nombre, documento y serie", () => {
     expect(buildAdminOrderListWhere({ ...base, q: "000123" })).toEqual({
+      deletedAt: null,
       OR: [
         { correlativo: 123 },
         { clientName: { contains: "000123", mode: "insensitive" } },
@@ -85,6 +86,7 @@ describe("buildAdminOrderListWhere", () => {
   it("no busca por correlativo cuando la búsqueda no es numérica", () => {
     const where = buildAdminOrderListWhere({ ...base, q: "Ana" });
 
+    expect(where.deletedAt).toBeNull();
     expect(where.OR).toEqual([
       { clientName: { contains: "Ana", mode: "insensitive" } },
       { clientDocument: { contains: "Ana", mode: "insensitive" } },
@@ -103,6 +105,7 @@ describe("buildAdminOrderListWhere", () => {
     ).toEqual({
       type: "GARANTIA_RMA",
       status: "INGRESADO_GARANTIA",
+      deletedAt: null,
       OR: [
         { clientName: { contains: "Ana", mode: "insensitive" } },
         { clientDocument: { contains: "Ana", mode: "insensitive" } },
@@ -146,7 +149,7 @@ describe("listAdminOrders", () => {
       parseAdminOrderListParams({ page: "2" }),
     );
 
-    expect(count).toHaveBeenCalledWith({ where: {} });
+    expect(count).toHaveBeenCalledWith({ where: { deletedAt: null } });
 
     const args = findMany.mock.calls[0][0];
     expect(args.orderBy).toEqual([
@@ -155,7 +158,7 @@ describe("listAdminOrders", () => {
     ]);
     expect(args.skip).toBe(ADMIN_ORDER_PAGE_SIZE);
     expect(args.take).toBe(ADMIN_ORDER_PAGE_SIZE);
-    expect(args.where).toEqual({});
+    expect(args.where).toEqual({ deletedAt: null });
     expect(Object.keys(args.select).sort()).toEqual([
       "clientDocument",
       "clientName",

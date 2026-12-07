@@ -36,15 +36,13 @@ export default async function OrderDetailPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  try {
-    await requireStaffRole(...STAFF_ROLES);
-  } catch (error) {
+  const session = await requireStaffRole(...STAFF_ROLES).catch((error) => {
     if (error instanceof StaffAuthorizationError) {
       redirect({ href: "/admin", locale: locale as Locale });
     }
 
     throw error;
-  }
+  });
 
   const order = await getAdminOrderDetailById(prisma, id);
 
@@ -60,7 +58,13 @@ export default async function OrderDetailPage({
   return (
     <div>
       <PageBreadcrumb pageTitle={pageTitle} />
-      <OrderDetail order={order} />
+      <OrderDetail
+        order={order}
+        canDeleteOrder={session.role === "superadmin"}
+        canAdvanceStatus={
+          session.role === "personal" || session.role === "superadmin"
+        }
+      />
     </div>
   );
 }

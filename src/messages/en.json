@@ -175,7 +175,73 @@
       "title": "No encontramos este seguimiento",
       "description": "El enlace puede estar incompleto o ya no estar disponible. Si necesitas ayuda, contáctanos por WhatsApp.",
       "backHome": "Volver al inicio",
-      "whatsapp": "Escribir por WhatsApp"
+      "whatsapp": "Escribir por WhatsApp",
+      "heading": "Seguimiento de orden",
+      "orderNumber": "Orden N.º {number}",
+      "equipmentTitle": "Resumen del equipo",
+      "issueLabel": "Falla reportada",
+      "empty": "No registrado",
+      "contactTitle": "¿Necesitas ayuda?",
+      "contactDescription": "Escríbenos por WhatsApp si tienes dudas sobre tu orden.",
+      "contactAction": "Escribir por WhatsApp",
+      "privacyNote": "Por seguridad, no compartas este enlace.",
+      "stepper": {
+        "title": "Progreso de la orden",
+        "ariaLabel": "Etapas del seguimiento",
+        "attentionTitle": "No pudimos determinar la etapa actual",
+        "attentionDescription": "Escríbenos por WhatsApp para revisar el estado de tu orden.",
+        "states": {
+          "completed": "Completado",
+          "current": "Actual",
+          "pending": "Pendiente",
+          "attention": "Atención"
+        },
+        "steps": {
+          "received": "Equipo recibido",
+          "diagnosis": "En diagnóstico",
+          "repair": "En reparación",
+          "guaranteeEvaluation": "Evaluación de garantía",
+          "sentToSta": "Enviado al servicio técnico de la marca",
+          "readyForPickup": "Listo para entrega",
+          "delivered": "Entregado"
+        }
+      },
+      "nextStep": {
+        "title": "¿Qué sigue?",
+        "diagnosis": "Estamos revisando tu equipo. Te contactaremos por WhatsApp con el diagnóstico.",
+        "repair": "Estamos reparando tu equipo. Te contactaremos por WhatsApp cuando esté listo.",
+        "guaranteeEvaluation": "Estamos evaluando tu garantía. Te contactaremos por WhatsApp con el resultado.",
+        "sentToSta": "Tu equipo está en el servicio técnico de la marca. Te contactaremos con las novedades.",
+        "readyForPickup": "Tu equipo está listo para entrega. Coordina la recogida por WhatsApp.",
+        "delivered": "La orden fue entregada. Gracias por confiar en CYM.",
+        "review": "Tu orden está en revisión. Te contactaremos por WhatsApp con las siguientes novedades.",
+        "contact": "Escríbenos por WhatsApp para revisar el estado de tu orden."
+      },
+      "fields": {
+        "equipment": "Equipo",
+        "type": "Tipo",
+        "receivedAt": "Fecha de ingreso",
+        "statusUpdatedAt": "Fecha del estado actual",
+        "brand": "Marca",
+        "model": "Modelo"
+      },
+      "types": {
+        "service": "Servicio técnico",
+        "guarantee": "Garantía RMA",
+        "unknown": "Tipo de servicio"
+      },
+      "statuses": {
+        "received": "Ingresado",
+        "inDiagnosis": "En diagnóstico",
+        "inRepair": "En reparación",
+        "readyForPickup": "Listo para entrega",
+        "delivered": "Entregado",
+        "receivedGuarantee": "Ingresado (garantía)",
+        "guaranteeEvaluation": "Evaluación de garantía",
+        "sentToSta": "Enviado al servicio técnico de la marca",
+        "readyGuaranteeDelivery": "Listo para entrega (garantía)",
+        "unknown": "Estado en revisión"
+      }
     },
     "footer": {
       "addressLabel": "Dirección",
@@ -311,12 +377,16 @@
       "dni": "DNI",
       "tracking": "Seguimiento",
       "scan": "Escanea para seguir tu orden",
+      "noTracking": "No hay un enlace de seguimiento activo. Regenera el enlace desde el detalle si necesitas compartirlo.",
       "noQr": "No se pudo generar el código QR. Utiliza el enlace de seguimiento.",
       "qrLoading": "Generando código QR...",
       "contact": "Contacto",
       "address": "Avenida España 2642 - Trujillo",
       "whatsappValue": "959 378 700",
-      "printHint": "Vista imprimible"
+      "printHint": "Vista imprimible",
+      "print": "Imprimir comprobante",
+      "backToOrder": "Volver a la orden",
+      "existingDescription": "Comprobante de una orden existente. El QR se muestra cuando el enlace de seguimiento está activo."
     },
     "types": {
       "service": "Servicio técnico",
@@ -324,7 +394,14 @@
     },
     "statuses": {
       "received": "Ingresado",
-      "receivedGuarantee": "Ingresado (garantía)"
+      "inDiagnosis": "En diagnóstico",
+      "inRepair": "En reparación",
+      "readyForPickup": "Listo para entrega",
+      "delivered": "Entregado",
+      "receivedGuarantee": "Ingresado (garantía)",
+      "guaranteeEvaluation": "Evaluación de garantía",
+      "sentToSta": "Enviado al servicio técnico de la marca",
+      "readyGuaranteeDelivery": "Listo para entrega (garantía)"
     },
     "accessories": {
       "chargerCable": "Cargador / cable",
@@ -374,10 +451,81 @@
         "summary": "{count, plural, =0 {Sin órdenes} one {1 orden} other {# órdenes}}"
       }
     },
+    "tracking": {
+      "title": "Enlace de seguimiento",
+      "description": "Administra el acceso público de esta orden. Por seguridad, el enlace actual no se muestra.",
+      "statusActive": "Enlace activo",
+      "statusRevoked": "Enlace revocado",
+      "revoke": "Revocar enlace",
+      "regenerate": "Regenerar enlace",
+      "revokeTitle": "Revocar enlace de seguimiento",
+      "regenerateTitle": "Regenerar enlace de seguimiento",
+      "revokeDescription": "La orden {orderNumber} dejará de ser accesible con el enlace actual. Esta acción no se puede deshacer, pero puedes regenerar un enlace nuevo.",
+      "regenerateDescription": "El enlace actual de la orden {orderNumber} quedará invalidado y se generará uno nuevo.",
+      "cancel": "Cancelar",
+      "confirmRevoke": "Sí, revocar",
+      "confirmRegenerate": "Sí, regenerar",
+      "processing": "Procesando...",
+      "revokeSuccess": "El enlace fue revocado. La orden ya no es accesible públicamente.",
+      "alreadyRevoked": "El enlace ya estaba revocado.",
+      "regenerateSuccess": "Nuevo enlace generado. Compártelo solo con el cliente.",
+      "resultTitle": "Nuevo enlace de seguimiento",
+      "resultDescription": "Este enlace reemplaza al anterior. El token se muestra una sola vez.",
+      "resultSecurity": "No guardes este enlace en el navegador ni lo compartas fuera del cliente.",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "copyError": "No se pudo copiar. Selecciona el enlace manualmente.",
+      "close": "Cerrar",
+      "qrLoading": "Generando código QR...",
+      "qrError": "No se pudo generar el código QR. Utiliza el enlace de seguimiento.",
+      "errors": {
+        "unauthorized": "No tienes permisos para administrar este enlace.",
+        "notFound": "La orden no existe o ya no está disponible.",
+        "conflict": "El enlace cambió desde que abriste esta página. Recarga e inténtalo de nuevo.",
+        "config": "La URL pública de seguimiento no está configurada.",
+        "generic": "No se pudo completar la operación. Inténtalo nuevamente."
+      }
+    },
+    "statusAdvance": {
+      "title": "Avance de estado",
+      "description": "Actualiza el estado operativo de la orden.",
+      "provisionalTitle": "Flujo provisional de demostración",
+      "provisionalDescription": "Estas etapas son provisionales y se ajustarán cuando CYM confirme las reglas definitivas de Servicio Técnico y Garantía (RMA).",
+      "next": "Siguiente estado: {status}",
+      "button": "Avanzar a {status}",
+      "processing": "Actualizando...",
+      "success": "Estado actualizado a {status}.",
+      "terminal": "La orden ya fue entregada. No hay estados posteriores.",
+      "errors": {
+        "unauthorized": "No tienes permisos para actualizar el estado.",
+        "notFound": "La orden no existe o ya no está disponible.",
+        "conflict": "El estado cambió desde que abriste esta página. Recarga e inténtalo de nuevo.",
+        "terminal": "La orden ya se encuentra en su estado final.",
+        "invalidStatus": "El estado no corresponde al tipo de orden.",
+        "generic": "No se pudo actualizar el estado. Inténtalo nuevamente."
+      }
+    },
+    "delete": {
+      "sectionTitle": "Zona de riesgo",
+      "sectionDescription": "La eliminación es permanente desde el panel y solo puede realizarla un superadministrador.",
+      "open": "Eliminar orden",
+      "title": "Eliminar orden",
+      "description": "Vas a eliminar la orden {orderNumber}.",
+      "warning": "Esta acción es irreversible desde el panel. La orden dejará de aparecer y su enlace de seguimiento se revocará; la auditoría se conserva.",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar orden",
+      "deleting": "Eliminando...",
+      "errors": {
+        "unauthorized": "No tienes permisos para eliminar órdenes.",
+        "notFound": "La orden no existe o ya fue eliminada.",
+        "generic": "No se pudo eliminar la orden. Inténtalo nuevamente."
+      }
+    },
     "detail": {
       "title": "Detalle de la orden",
       "orderNumber": "Orden N.º {number}",
       "back": "Volver a órdenes",
+      "viewReceipt": "Ver comprobante",
       "sections": {
         "order": "Datos de la orden",
         "client": "Datos del cliente",
@@ -388,6 +536,7 @@
         "receivedAt": "Fecha de ingreso",
         "type": "Tipo",
         "status": "Estado",
+        "statusUpdatedAt": "Actualizado el",
         "purchaseDocument": "Documento de compra",
         "createdBy": "Registrado por",
         "clientName": "Cliente",

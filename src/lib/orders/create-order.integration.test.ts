@@ -29,7 +29,7 @@ afterAll(async () => {
 describe("createOrder", () => {
   it("crea la orden, el token y el evento GENERATED en una transacción", async () => {
     const prisma = getTestPrisma();
-    const actor = await createTestStaffUser("recepcion");
+    const actor = await createTestStaffUser("personal");
 
     const result = await createOrder(prisma, actor.id, serviceOrder);
 
@@ -57,7 +57,7 @@ describe("createOrder", () => {
 
   it("no acepta createdAt ni createdById desde el cliente", async () => {
     const prisma = getTestPrisma();
-    const actor = await createTestStaffUser("administracion");
+    const actor = await createTestStaffUser("superadmin");
     const before = new Date();
 
     const result = await createOrder(prisma, actor.id, {

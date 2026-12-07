@@ -5,6 +5,7 @@ import PageBreadcrumb from "@/components/common/page-breadcrumb";
 import NewOrder from "@/components/main/orders/new-order";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { STAFF_ROLES } from "@/lib/auth-roles";
 import {
   requireStaffRole,
   StaffAuthorizationError,
@@ -33,7 +34,7 @@ export default async function NewOrderPage({ params }: NewOrderPageProps) {
   setRequestLocale(locale);
 
   try {
-    await requireStaffRole("administracion", "recepcion");
+    await requireStaffRole(...STAFF_ROLES);
   } catch (error) {
     if (error instanceof StaffAuthorizationError) {
       redirect({ href: "/admin", locale: locale as Locale });

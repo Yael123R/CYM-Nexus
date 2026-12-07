@@ -7,6 +7,7 @@ export type PublicOrder = {
   type: OrderType;
   status: OrderStatus;
   receivedAt: Date;
+  statusUpdatedAt: Date;
   equipmentName: string;
   equipmentBrand: string | null;
   equipmentModel: string | null;
@@ -18,6 +19,7 @@ export const publicOrderSelect = {
   type: true,
   status: true,
   createdAt: true,
+  statusUpdatedAt: true,
   equipmentName: true,
   equipmentBrand: true,
   equipmentModel: true,
@@ -36,6 +38,7 @@ export async function getPublicOrderByToken(
     where: {
       trackingTokenHash: hashTrackingToken(token),
       trackingTokenRevokedAt: null,
+      deletedAt: null,
     },
     select: publicOrderSelect,
   });
@@ -49,6 +52,7 @@ export async function getPublicOrderByToken(
     type: order.type,
     status: order.status,
     receivedAt: order.createdAt,
+    statusUpdatedAt: order.statusUpdatedAt,
     equipmentName: order.equipmentName,
     equipmentBrand: order.equipmentBrand,
     equipmentModel: order.equipmentModel,

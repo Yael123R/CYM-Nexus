@@ -12,16 +12,15 @@ const item = (roles?: NavItem["roles"]): NavItem => ({
 
 describe("canAccessNavItem", () => {
   it("permite los ítems sin restricción de rol", () => {
-    expect(canAccessNavItem(item(), "tecnico")).toBe(true);
+    expect(canAccessNavItem(item(), "personal")).toBe(true);
   });
 
   it("permite los ítems al rol autorizado", () => {
-    expect(canAccessNavItem(item(["administracion", "recepcion"]), "recepcion"))
+    expect(canAccessNavItem(item(["personal", "superadmin"]), "superadmin"))
       .toBe(true);
   });
 
   it("oculta los ítems a un rol no autorizado", () => {
-    expect(canAccessNavItem(item(["administracion", "recepcion"]), "tecnico"))
-      .toBe(false);
+    expect(canAccessNavItem(item(["personal"]), "superadmin")).toBe(false);
   });
 });

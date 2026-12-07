@@ -87,7 +87,7 @@ export function parseAdminOrderListParams(
 export function buildAdminOrderListWhere(
   filters: AdminOrderListFilters,
 ): Prisma.OrderWhereInput {
-  const where: Prisma.OrderWhereInput = {};
+  const where: Prisma.OrderWhereInput = { deletedAt: null };
 
   if (filters.type) {
     where.type = filters.type;

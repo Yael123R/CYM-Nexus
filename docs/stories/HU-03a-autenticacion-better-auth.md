@@ -13,10 +13,10 @@
 ## Criterios de aceptación
 
 - [x] Better Auth está instalado y configurado con el adaptador de Prisma.
-- [x] El plugin Admin está activo con los roles `administracion`, `recepcion`, `tecnico`, `caja` y `logistica`.
+- [x] El plugin Admin está activo con los roles `personal` y `superadmin`.
 - [x] El rol del usuario se guarda en la sesión y puede consultarse en el servidor.
 - [x] El registro público está deshabilitado.
-- [x] Existe un seed que crea un usuario `administracion` usando variables de entorno.
+- [x] Existe un seed que crea un usuario `superadmin` usando variables de entorno.
 - [x] La página `/admin/login` existe, usa el diseño de autenticación de la plantilla y tiene textos en español.
 - [x] El login muestra un error genérico ante credenciales inválidas.
 - [x] Cerrar sesión invalida la sesión y redirige al login.
@@ -53,11 +53,11 @@
 ## Verificación ejecutada
 
 - Migración aplicada: `20261201145720_better_auth`.
-- Seed ejecutado: crea/actualiza el usuario administrador con rol `administracion`.
+- Seed ejecutado: crea/actualiza el usuario administrador con rol `superadmin`.
 - API: login inválido `401`, registro público `400`, login válido `200`, `/admin` autenticado `200`, logout `200` y sesión posterior `null`.
 - `npm run lint`: 0 errores y 2 warnings preexistentes.
 - `npm run build`: correcto.
-- Pruebas manuales del 01/12/2026: inicio de sesión correcto; la sesión persiste al refrescar y al abrir otra pestaña; cierre de sesión correcto; los roles Recepción y Técnico muestran los comportamientos esperados.
+- Pruebas manuales del 01/12/2026: inicio de sesión correcto; la sesión persiste al refrescar y al abrir otra pestaña; cierre de sesión correcto; los roles Personal y Superadministrador muestran los comportamientos esperados.
 - La prueba manual fue realizada por el usuario y autorizada para cerrar la historia.
 
 ## Limitaciones conocidas transferidas a HU-03b

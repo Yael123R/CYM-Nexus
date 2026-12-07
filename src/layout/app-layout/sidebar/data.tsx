@@ -16,7 +16,7 @@ export const navItems: NavItem[] = [
     icon: <FileIcon className="size-6" />,
     key: "newOrder",
     path: "/admin/orders/new",
-    roles: ["administracion", "recepcion"],
+    roles: ["personal", "superadmin"],
   },
 ];
 

@@ -5,12 +5,14 @@ import { generateTrackingToken, hashTrackingToken } from "./tracking-token";
 
 const token = generateTrackingToken().token;
 const createdAt = new Date("2026-12-06T12:00:00.000Z");
+const statusUpdatedAt = new Date("2026-12-07T12:00:00.000Z");
 
 const record = {
   correlativo: 7,
   type: "SERVICIO_TECNICO",
   status: "INGRESADO",
   createdAt,
+  statusUpdatedAt,
   equipmentName: "Laptop",
   equipmentBrand: null,
   equipmentModel: "ThinkPad T14",
@@ -36,6 +38,7 @@ describe("getPublicOrderByToken", () => {
     expect(args.where).toEqual({
       trackingTokenHash: hashTrackingToken(token),
       trackingTokenRevokedAt: null,
+      deletedAt: null,
     });
     expect(Object.keys(args.select).sort()).toEqual([
       "correlativo",
@@ -45,6 +48,7 @@ describe("getPublicOrderByToken", () => {
       "equipmentName",
       "reportedIssue",
       "status",
+      "statusUpdatedAt",
       "type",
     ]);
     expect(args.select).not.toHaveProperty("id");
@@ -63,6 +67,7 @@ describe("getPublicOrderByToken", () => {
       type: "SERVICIO_TECNICO",
       status: "INGRESADO",
       receivedAt: createdAt,
+      statusUpdatedAt,
       equipmentName: "Laptop",
       equipmentBrand: null,
       equipmentModel: "ThinkPad T14",

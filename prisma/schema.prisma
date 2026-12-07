@@ -15,6 +15,13 @@ enum OrderType {
 enum OrderStatus {
   INGRESADO
   INGRESADO_GARANTIA
+  EN_DIAGNOSTICO
+  EN_REPARACION
+  LISTO_PARA_ENTREGA
+  ENTREGADO
+  EVALUACION_GARANTIA
+  ENVIADO_A_STA
+  LISTO_ENTREGA_GARANTIA
 }
 
 enum OrderTokenAction {
@@ -52,6 +59,7 @@ model User {
   sessions         Session[]
   accounts         Account[]
   ordersCreated    Order[]           @relation("OrderCreatedBy")
+  ordersDeleted    Order[]           @relation("OrderDeletedBy")
   orderTokenAudits OrderTokenAudit[] @relation("OrderTokenAuditActor")
 
   @@unique([email])
@@ -112,6 +120,7 @@ model Order {
   correlativo      Int         @unique @default(autoincrement())
   type             OrderType
   status           OrderStatus
+  statusUpdatedAt  DateTime    @default(now()) @db.Timestamptz(3)
   purchaseDocument String?     @db.VarChar(100)
 
   clientName     String
@@ -135,6 +144,7 @@ model Order {
   createdBy   User   @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
 
   trackingTokenHash      String    @unique
+  trackingTokenEncrypted String?
   trackingTokenCreatedAt DateTime  @default(now()) @db.Timestamptz(3)
   trackingTokenRevokedAt DateTime? @db.Timestamptz(3)
   trackingTokenVersion   Int       @default(1)
@@ -143,10 +153,15 @@ model Order {
   createdAt  DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt  DateTime          @updatedAt @db.Timestamptz(3)
 
+  deletedAt   DateTime? @db.Timestamptz(3)
+  deletedById String?
+  deletedBy   User?     @relation("OrderDeletedBy", fields: [deletedById], references: [id], onDelete: Restrict)
+
   @@index([createdAt])
   @@index([type])
   @@index([status])
   @@index([createdById])
+  @@index([deletedAt])
   @@map("orders")
 }
 
@@ -165,3 +180,4 @@ model OrderTokenAudit {
   @@index([actorId])
   @@map("order_token_audit")
 }
+

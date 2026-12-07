@@ -13,6 +13,7 @@ const record = {
   correlativo: 7,
   type: "SERVICIO_TECNICO" as const,
   status: "INGRESADO" as const,
+  statusUpdatedAt: new Date("2026-12-06T12:00:00.000Z"),
   purchaseDocument: null,
   clientName: "Ana Torres",
   clientDocument: "12345678",
@@ -28,6 +29,8 @@ const record = {
   reportedIssue: "No enciende",
   observations: null,
   createdAt: new Date("2026-12-06T12:00:00.000Z"),
+  trackingTokenVersion: 3,
+  trackingTokenRevokedAt: null,
   createdBy: { name: "Recepción" },
 };
 
@@ -59,13 +62,13 @@ describe("isValidAdminOrderId", () => {
 });
 
 describe("getAdminOrderDetailById", () => {
-  it("consulta por id con select explícito y sin token ni auditoría", async () => {
+  it("consulta por id con select explícito y sin hash de token ni auditoría", async () => {
     const { db, findUnique } = fakeDb(record);
 
     const result = await getAdminOrderDetailById(db, orderId);
     const args = findUnique.mock.calls[0][0];
 
-    expect(args.where).toEqual({ id: orderId });
+    expect(args.where).toEqual({ id: orderId, deletedAt: null });
     expect(args.select).toMatchObject({
       createdBy: { select: { name: true } },
     });
@@ -89,16 +92,20 @@ describe("getAdminOrderDetailById", () => {
       "purchaseDocument",
       "reportedIssue",
       "status",
+      "statusUpdatedAt",
+      "trackingTokenRevokedAt",
+      "trackingTokenVersion",
       "type",
     ]);
     expect(args.select).not.toHaveProperty("trackingTokenHash");
-    expect(args.select).not.toHaveProperty("trackingTokenVersion");
     expect(args.select).not.toHaveProperty("createdById");
     expect(args.select).not.toHaveProperty("tokenAudit");
 
     expect(result).toMatchObject({
       id: orderId,
       correlativo: 7,
+      trackingTokenVersion: 3,
+      trackingTokenRevokedAt: null,
       createdByName: "Recepción",
     });
     expect(result).not.toHaveProperty("createdBy");

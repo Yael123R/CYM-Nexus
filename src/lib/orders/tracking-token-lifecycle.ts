@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { OrderTokenAction } from "@/generated/prisma/enums";
+import { encryptTrackingToken } from "./tracking-token-crypto";
 import { generateTrackingToken } from "./tracking-token";
 
 type LockedOrder = {
@@ -117,6 +118,7 @@ export async function regenerateTrackingTokenForActor(
       },
       data: {
         trackingTokenHash: hash,
+        trackingTokenEncrypted: encryptTrackingToken(token),
         trackingTokenVersion: nextVersion,
         trackingTokenRevokedAt: null,
       },

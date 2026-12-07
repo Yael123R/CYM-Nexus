@@ -2,10 +2,14 @@
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { OrderStatus, OrderType } from "@/generated/prisma/enums";
+import { OrderType } from "@/generated/prisma/enums";
 import { Link, usePathname } from "@/i18n/navigation";
 import { SearchIcon } from "@/icons";
 import type { AdminOrderListFilters } from "@/lib/orders/admin-order-list";
+import {
+  getOrderStatusKey,
+  ORDER_STATUS_FILTER_OPTIONS,
+} from "@/lib/orders/order-status";
 import { cn } from "@/utils";
 import { useTranslations } from "next-intl";
 
@@ -52,12 +56,11 @@ export default function OrderFilters({ filters }: OrderFiltersProps) {
         className="h-11 w-full rounded-[10px] border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs outline-hidden focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 lg:w-52 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
       >
         <option value="">{t("list.filters.allStatuses")}</option>
-        <option value={OrderStatus.INGRESADO}>
-          {t("statuses.received")}
-        </option>
-        <option value={OrderStatus.INGRESADO_GARANTIA}>
-          {t("statuses.receivedGuarantee")}
-        </option>
+        {ORDER_STATUS_FILTER_OPTIONS.map((status) => (
+          <option key={status} value={status}>
+            {t(`statuses.${getOrderStatusKey(status)}`)}
+          </option>
+        ))}
       </select>
 
       <div className="flex items-center gap-2">

@@ -6,7 +6,11 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { EyeIcon } from "@/icons";
 import type { AdminOrderListItem } from "@/lib/orders/admin-order-list";
 import { formatCorrelativo } from "@/lib/orders/order-correlativo";
-import { OrderStatus, OrderType } from "@/generated/prisma/enums";
+import {
+  getOrderStatusKey,
+  getOrderStatusTone,
+} from "@/lib/orders/order-status";
+import { OrderType } from "@/generated/prisma/enums";
 import { formatDate } from "@/utils";
 import { useTranslations } from "next-intl";
 
@@ -17,10 +21,7 @@ interface OrderRowProps {
 export default function OrderRow({ order }: OrderRowProps) {
   const t = useTranslations("orders");
   const typeKey = order.type === OrderType.GARANTIA_RMA ? "guarantee" : "service";
-  const statusKey =
-    order.status === OrderStatus.INGRESADO_GARANTIA
-      ? "receivedGuarantee"
-      : "received";
+  const statusKey = getOrderStatusKey(order.status);
 
   return (
     <TableRow className="transition-colors hover:bg-gray-50/70 dark:hover:bg-white/2">
@@ -51,7 +52,10 @@ export default function OrderRow({ order }: OrderRowProps) {
         {t(`types.${typeKey}`)}
       </TableCell>
       <TableCell className="py-3 text-start">
-        <StatusBadge status="pending" label={t(`statuses.${statusKey}`)} />
+        <StatusBadge
+          status={getOrderStatusTone(order.status)}
+          label={t(`statuses.${statusKey}`)}
+        />
       </TableCell>
       <TableCell className="py-3 pe-4 text-end sm:pe-6">
         <Link

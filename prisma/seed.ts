@@ -11,7 +11,7 @@ import { prisma } from "../src/lib/prisma";
 const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
 const password = process.env.SEED_ADMIN_PASSWORD;
 const name = process.env.SEED_ADMIN_NAME?.trim() || "Administrador CYM";
-const seedRole = process.env.SEED_ADMIN_ROLE?.trim() || "administracion";
+const seedRole = process.env.SEED_ADMIN_ROLE?.trim() || "superadmin";
 
 function fail(message: string): never {
   console.error(message);

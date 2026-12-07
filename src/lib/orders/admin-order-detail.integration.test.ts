@@ -21,7 +21,7 @@ afterAll(async () => {
 describe("getAdminOrderDetailById", () => {
   it("devuelve los datos de la orden sin token ni auditoría", async () => {
     const prisma = getTestPrisma();
-    const actor = await createTestStaffUser("recepcion");
+    const actor = await createTestStaffUser("personal");
     const created = await createOrder(prisma, actor.id, {
       type: "GARANTIA_RMA",
       purchaseDocument: "FACTURA-001",
@@ -61,10 +61,11 @@ describe("getAdminOrderDetailById", () => {
       physicalConditions: ["SCRATCHES"],
       reportedIssue: "No enciende",
       observations: "Ingresa con funda",
+      trackingTokenVersion: 1,
+      trackingTokenRevokedAt: null,
       createdByName: actor.name,
     });
     expect(detail).not.toHaveProperty("trackingTokenHash");
-    expect(detail).not.toHaveProperty("trackingTokenVersion");
     expect(detail).not.toHaveProperty("createdById");
     expect(detail).not.toHaveProperty("createdBy");
     expect(detail).not.toHaveProperty("tokenAudit");

@@ -33,7 +33,7 @@ export async function truncateOrders(): Promise<void> {
   );
 }
 
-export async function createTestStaffUser(role: StaffRole = "recepcion") {
+export async function createTestStaffUser(role: StaffRole = "personal") {
   const email = `test-${role}-${randomUUID()}@example.test`;
 
   return getTestPrisma().user.create({

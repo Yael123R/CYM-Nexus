@@ -2,6 +2,8 @@
 
 import { ZodError } from "zod";
 
+import { getAppBaseUrl } from "@/lib/app-url";
+import { STAFF_ROLES } from "@/lib/auth-roles";
 import {
   requireStaffRole,
   StaffAuthorizationError,
@@ -13,26 +15,6 @@ import type {
 } from "@/lib/orders/new-order-types";
 import type { Order } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-
-function getAppBaseUrl(): string | null {
-  const configured = process.env.APP_BASE_URL?.trim();
-
-  if (!configured) {
-    return null;
-  }
-
-  try {
-    const url = new URL(configured);
-
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
-      return null;
-    }
-
-    return url.toString().replace(/\/$/, "");
-  } catch {
-    return null;
-  }
-}
 
 function toReceipt(order: Order): OrderReceiptData {
   return {
@@ -62,7 +44,7 @@ export async function createOrderAction(
   let session;
 
   try {
-    session = await requireStaffRole("administracion", "recepcion");
+    session = await requireStaffRole(...STAFF_ROLES);
   } catch (error) {
     if (error instanceof StaffAuthorizationError) {
       return { ok: false, code: "unauthorized" };
@@ -71,7 +53,7 @@ export async function createOrderAction(
     return { ok: false, code: "generic" };
   }
 
-  const appBaseUrl = getAppBaseUrl();
+  const appBaseUrl = await getAppBaseUrl();
 
   if (!appBaseUrl) {
     return { ok: false, code: "config" };
@@ -83,11 +65,12 @@ export async function createOrderAction(
       session.user.id,
       input,
     );
+    const trackingUrl = `${appBaseUrl}/s/${trackingToken}`;
 
     return {
       ok: true,
       order: toReceipt(order),
-      trackingUrl: `${appBaseUrl}/s/${trackingToken}`,
+      trackingUrl,
     };
   } catch (error) {
     if (error instanceof ZodError) {

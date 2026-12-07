@@ -41,7 +41,7 @@ El proyecto usa `localePrefix: "never"`; no agregues `/es` ni `/en` a estas URLs
    $env:SEED_ADMIN_NAME = "Prueba HU-03b"
    $env:SEED_ADMIN_EMAIL = "prueba.hu03b@cym.local"
    $env:SEED_ADMIN_PASSWORD = "<CLAVE_DE_PRUEBA>"
-   $env:SEED_ADMIN_ROLE = "recepcion"
+   $env:SEED_ADMIN_ROLE = "personal"
    npm run db:seed
    ```
    Si el usuario ya existía con otra clave, elimínalo antes de sembrar:
@@ -121,7 +121,7 @@ El proyecto usa `localePrefix: "never"`; no agregues `/es` ni `/en` a estas URLs
 
 ### R1. Rol no autorizado con sesión existente
 
-1. Inicia sesión con el usuario de prueba mientras tenga rol `recepcion`.
+1. Inicia sesión con el usuario de prueba mientras tenga rol `personal`.
 2. Sin cerrar sesión, cambia su rol a `cliente` con Prisma Studio.
 3. Refresca `http://localhost:3000/admin`.
 
@@ -163,10 +163,10 @@ El proyecto usa `localePrefix: "never"`; no agregues `/es` ni `/en` a estas URLs
 
 ### R4. Restaurar el usuario de prueba
 
-1. Devuelve el rol a `recepcion` con Prisma Studio o con:
+1. Devuelve el rol a `personal` con Prisma Studio o con:
    ```powershell
    @"
-   UPDATE "user" SET role = 'recepcion' WHERE email = 'prueba.hu03b@cym.local';
+   UPDATE "user" SET role = 'personal' WHERE email = 'prueba.hu03b@cym.local';
    "@ | npx prisma db execute --stdin
    ```
 2. Inicia sesión de nuevo para confirmar que el rol válido sigue funcionando.
@@ -207,12 +207,12 @@ curl.exe -s -D - -o NUL http://localhost:3000/s/token-falso |
 | Escenario | Cómo entrar | `/admin` | `/admin/login` |
 | --- | --- | --- | --- |
 | Sin sesión | Incógnito sin login | Redirige a `/admin/login` | Muestra el formulario |
-| Sesión válida | Login con rol `recepcion` | Dashboard `200` | Redirige a `/admin` |
+| Sesión válida | Login con rol `personal` | Dashboard `200` | Redirige a `/admin` |
 | Sesión con rol inválido | Cambiar rol a `cliente` después de iniciar sesión | Redirige a `/admin/login` | Muestra el formulario |
 | Login con rol inválido | Formulario con usuario `cliente` | No se crea sesión | Error genérico |
 | Endpoint directo con rol inválido | POST a `/api/auth/sign-in/email` | No aplica | Responde `403` |
 
-Roles válidos: `administracion`, `recepcion`, `tecnico`, `caja`, `logistica`.
+Roles válidos: `personal`, `superadmin`.
 
 ## 5. Cobertura: HTTP automatizado frente a manual
 

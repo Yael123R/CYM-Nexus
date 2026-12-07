@@ -1,4 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+﻿import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/headers", () => ({
+  headers: vi.fn().mockResolvedValue(new Headers()),
+}));
 
 const mocks = vi.hoisted(() => ({
   prisma: { marker: "prisma" },
@@ -72,7 +76,7 @@ beforeEach(() => {
   mocks.createOrder.mockReset();
   mocks.requireStaffRole.mockReset();
   mocks.requireStaffRole.mockResolvedValue({
-    role: "recepcion",
+    role: "personal",
     user: { id: "actor-1" },
   });
   mocks.createOrder.mockResolvedValue({
@@ -83,12 +87,12 @@ beforeEach(() => {
 });
 
 describe("createOrderAction", () => {
-  it("crea la orden usando el actor de la sesión y devuelve un enlace de seguimiento", async () => {
+  it("crea la orden usando el actor de la sesiÃ³n y devuelve un enlace de seguimiento", async () => {
     const result = await createOrderAction(validInput);
 
     expect(mocks.requireStaffRole).toHaveBeenCalledWith(
-      "administracion",
-      "recepcion",
+      "personal",
+      "superadmin",
     );
     expect(mocks.createOrder).toHaveBeenCalledWith(
       mocks.prisma,
@@ -110,7 +114,7 @@ describe("createOrderAction", () => {
     }
   });
 
-  it("no crea la orden cuando la sesión no está autorizada", async () => {
+  it("no crea la orden cuando la sesiÃ³n no estÃ¡ autorizada", async () => {
     mocks.requireStaffRole.mockRejectedValue(new StaffAuthorizationError());
 
     const result = await createOrderAction(validInput);
@@ -119,7 +123,7 @@ describe("createOrderAction", () => {
     expect(mocks.createOrder).not.toHaveBeenCalled();
   });
 
-  it("devuelve errores de campo cuando la entrada no es válida", async () => {
+  it("devuelve errores de campo cuando la entrada no es vÃ¡lida", async () => {
     const validationError = createOrderInputSchema.safeParse({}).error;
     mocks.createOrder.mockRejectedValue(validationError);
 
@@ -133,7 +137,7 @@ describe("createOrderAction", () => {
     }
   });
 
-  it("no crea la orden si APP_BASE_URL no está configurada", async () => {
+  it("no crea la orden si APP_BASE_URL no estÃ¡ configurada", async () => {
     delete process.env.APP_BASE_URL;
 
     const result = await createOrderAction(validInput);
@@ -142,7 +146,7 @@ describe("createOrderAction", () => {
     expect(mocks.createOrder).not.toHaveBeenCalled();
   });
 
-  it("devuelve un error genérico sin exponer detalles internos", async () => {
+  it("devuelve un error genÃ©rico sin exponer detalles internos", async () => {
     mocks.createOrder.mockRejectedValue(new Error("fallo interno"));
 
     const result = await createOrderAction(validInput);
@@ -150,3 +154,4 @@ describe("createOrderAction", () => {
     expect(result).toEqual({ ok: false, code: "generic" });
   });
 });
+

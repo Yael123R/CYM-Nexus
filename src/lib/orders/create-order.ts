@@ -1,6 +1,7 @@
 import type { Order, PrismaClient } from "@/generated/prisma/client";
 import { OrderTokenAction } from "@/generated/prisma/enums";
 import { getInitialStatus, validateCreateOrderInput } from "./order-validation";
+import { encryptTrackingToken } from "./tracking-token-crypto";
 import { generateTrackingToken } from "./tracking-token";
 
 export type CreateOrderResult = {
@@ -24,6 +25,7 @@ export async function createOrder(
         status,
         createdById: actorId,
         trackingTokenHash: hash,
+        trackingTokenEncrypted: encryptTrackingToken(token),
       },
     });
 
