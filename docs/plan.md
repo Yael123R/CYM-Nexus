@@ -27,22 +27,23 @@ Todas las historias inician en `pendiente`.
 | HU-05b | Ciclo de vida del token y consulta pública | Revocación, regeneración, `requireStaffRole`, auditoría de revocación/regeneración, concurrencia y consulta pública por token con DTO. | completada |
 | MVP-1 | Nueva orden y comprobante QR (MVP) | Formulario de recepción, Server Action autorizada, resultado con enlace de seguimiento y comprobante imprimible con QR y ajuste A4. | completada |
 | MVP-2 | Lista y detalle de órdenes (MVP) | Lista administrativa con búsqueda por número, nombre, DNI/RUC y serie, filtros por tipo/estado, paginación en servidor y detalle de solo lectura. | completada |
-| Por asignar | Nueva orden | Registro de recepción de equipos/componentes. La acción de creación debe llamar a `requireStaffRole('administracion', 'recepcion')` antes de cualquier escritura y pasar `session.user.id` como `actorId` al servicio de creación de HU-05a (`createdById` nunca proviene del cliente). Incluir pruebas que demuestren que una sesión ausente o un rol no autorizado impide crear órdenes. | pendiente |
-| Por asignar | Lista de órdenes | Listado y consulta interna de órdenes. | pendiente |
-| Por asignar | Comprobante imprimible con QR | Comprobante de recepción con QR de seguimiento. | pendiente |
+| MVP-1 | Nueva orden | Registro de recepción de equipos/componentes. La acción de creación debe llamar a `requireStaffRole('personal', 'superadmin')` antes de cualquier escritura y pasar `session.user.id` como `actorId` al servicio de creación de HU-05a (`createdById` nunca proviene del cliente). Incluir pruebas que demuestren que una sesión ausente o un rol no autorizado impide crear órdenes. Cubierta por MVP-1. | completada |
+| MVP-2 | Lista de órdenes | Listado y consulta interna de órdenes. Cubierta por MVP-2. | completada |
+| MVP-1 | Comprobante imprimible con QR | Comprobante de recepción con QR de seguimiento. Cubierta por MVP-1. | completada |
 
 ## Fase 2 — Portal cliente
 
 | Código | Historia | Alcance | Estado |
 | --- | --- | --- | --- |
-| Por asignar | Consulta por token/QR | Acceso público al seguimiento mediante token o QR. | pendiente |
+| Por asignar | Consulta por token/QR | Acceso público al seguimiento mediante token o QR. | completada |
+| MVP-3 | Portal público, stepper y ficha de recepción (MVP) | Seguimiento seguro por token con stepper, tarjeta de siguiente paso, contacto y comprobante reutilizable para órdenes existentes, con permisos y exclusión de eliminadas. | completada |
 | Por asignar | Rate limiting de `/s/<token>` | Protección contra abuso en la consulta pública por token. | pendiente |
-| Por asignar | Componente Stepper para Servicio Técnico | Línea de tiempo del avance de la orden. | pendiente |
-| Por asignar | Tarjeta "¿Qué sigue?" | Indicación del siguiente paso para el cliente. | pendiente |
+| Por asignar | Componente Stepper para Servicio Técnico | Línea de tiempo del avance de la orden. | completada |
+| Por asignar | Tarjeta "¿Qué sigue?" | Indicación del siguiente paso para el cliente. | completada |
 
 ## Fase 3 — Servicio Técnico
 
-> No modelar todavía: depende de cerrar los puntos 1 a 5 con CYM.
+> No modelar todavía: depende de cerrar los puntos 1 a 5 con CYM. La única excepción es el avance provisional MVP-4.
 
 | Código | Historia | Estado |
 | --- | --- | --- |
@@ -56,7 +57,7 @@ Todas las historias inician en `pendiente`.
 
 ## Fase 4 — Garantías RMA
 
-> No modelar todavía: depende de cerrar los puntos 1 a 5 con CYM.
+> No modelar todavía: depende de cerrar los puntos 1 a 5 con CYM. La única excepción es el avance provisional MVP-4.
 
 | Código | Historia | Estado |
 | --- | --- | --- |
@@ -65,6 +66,14 @@ Todas las historias inician en `pendiente`.
 | Por asignar | STA | pendiente |
 | Por asignar | Resoluciones | pendiente |
 | Por asignar | Nota de crédito | pendiente |
+
+## Avance transversal — MVP-4 (provisional)
+
+| Código | Historia | Alcance | Estado |
+| --- | --- | --- | --- |
+| MVP-4 | Avance provisional de estados | Server Action autorizada y transaccional para avanzar Servicio Técnico y Garantía RMA por las secuencias acordadas, con `statusUpdatedAt`, control de concurrencia y reflejo en el portal. | completada |
+
+> Este avance es provisional y de demostración. No modela diagnóstico, cotización, importes, resoluciones ni el resto de reglas de las fases 3 y 4; esas preguntas siguen abiertas con CYM.
 
 ## Fase 5 — Caja y operación
 

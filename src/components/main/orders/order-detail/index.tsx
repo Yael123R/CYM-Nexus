@@ -12,6 +12,7 @@ import { ArrowLeftIcon, PrinterIcon } from "@/icons";
 import type { AdminOrderDetail } from "@/lib/orders/admin-order-detail";
 import { formatCorrelativo } from "@/lib/orders/order-correlativo";
 import {
+  getNextOrderStatus,
   getOrderStatusKey,
   getOrderStatusTone,
 } from "@/lib/orders/order-status";
@@ -19,6 +20,7 @@ import { cn, formatDate } from "@/utils";
 import { useTranslations } from "next-intl";
 import DeleteOrderAction from "./delete-order-action";
 import DetailRow from "./detail-row";
+import StatusAdvanceAction from "./status-advance-action";
 import TrackingLinkActions from "./tracking-link-actions";
 
 const accessoryLabelKeys: Record<Accessory, string> = {
@@ -86,10 +88,12 @@ function TagList({
 export default function OrderDetail({
   order,
   canDeleteOrder,
+  canAdvanceStatus,
 }: OrderDetailProps) {
   const t = useTranslations("orders");
   const typeKey = order.type === OrderType.GARANTIA_RMA ? "guarantee" : "service";
   const statusKey = getOrderStatusKey(order.status);
+  const nextStatus = getNextOrderStatus(order.type, order.status);
   const none = t("detail.none");
   const orderNumber = formatCorrelativo(order.correlativo);
 
@@ -131,6 +135,13 @@ export default function OrderDetail({
           </Link>
         </div>
       </div>
+
+      <StatusAdvanceAction
+        orderId={order.id}
+        currentStatus={order.status}
+        nextStatus={nextStatus}
+        canAdvance={canAdvanceStatus}
+      />
 
       <TrackingLinkActions
         orderId={order.id}
