@@ -1,10 +1,19 @@
 import { STAFF_ROLES } from "@/lib/auth-roles";
 import { requireStaffRole } from "@/lib/auth-staff-role";
 import { prisma } from "@/lib/prisma";
+import { getAdminOrderReceiptTrackingUrl } from "./admin-order-receipt-tracking";
 import {
   regenerateTrackingTokenForActor,
   revokeTrackingTokenForActor,
 } from "./tracking-token-lifecycle";
+
+export async function getTrackingLink(
+  orderId: string,
+): Promise<string | null> {
+  await requireStaffRole(...STAFF_ROLES);
+
+  return getAdminOrderReceiptTrackingUrl(prisma, orderId);
+}
 
 export async function revokeTrackingToken(
   orderId: string,

@@ -82,6 +82,30 @@ describe("advanceOrderStatusAction", () => {
     );
   });
 
+  it.each([
+    [OrderStatus.LISTO_PARA_ENTREGA],
+    [OrderStatus.LISTO_ENTREGA_GARANTIA],
+  ])("permite el último avance a ENTREGADO desde %s", async (currentStatus) => {
+    const statusUpdatedAt = new Date("2026-12-07T19:00:00.000Z");
+    mocks.advanceOrderStatusForActor.mockResolvedValue({
+      status: OrderStatus.ENTREGADO,
+      statusUpdatedAt,
+    });
+
+    await expect(
+      advanceOrderStatusAction(orderId, currentStatus),
+    ).resolves.toEqual({
+      ok: true,
+      status: OrderStatus.ENTREGADO,
+      statusUpdatedAt: statusUpdatedAt.toISOString(),
+    });
+    expect(mocks.advanceOrderStatusForActor).toHaveBeenCalledWith(
+      {},
+      orderId,
+      currentStatus,
+    );
+  });
+
   it("rechaza un identificador inválido sin consultar la orden", async () => {
     await expect(
       advanceOrderStatusAction("../etc/passwd", OrderStatus.INGRESADO),

@@ -46,8 +46,21 @@ describe("getAppBaseUrl", () => {
     await expect(getAppBaseUrl()).resolves.toBeNull();
   });
 
-  it("prioriza el origen de la peticion cuando coincide con el host", async () => {
+  it("prioriza la URL configurada sobre el origen de la peticion", async () => {
     process.env.APP_BASE_URL = "https://cym.example";
+
+    mockedHeaders.mockResolvedValue(
+      new Headers({
+        origin: "http://localhost:3000",
+        host: "localhost:3000",
+      }),
+    );
+
+    await expect(getAppBaseUrl()).resolves.toBe("https://cym.example");
+  });
+
+  it("usa el origen de la peticion si no hay URL configurada", async () => {
+    delete process.env.APP_BASE_URL;
 
     mockedHeaders.mockResolvedValue(
       new Headers({
@@ -59,8 +72,8 @@ describe("getAppBaseUrl", () => {
     await expect(getAppBaseUrl()).resolves.toBe("http://192.168.1.50:3000");
   });
 
-  it("usa la URL configurada si el origen no coincide con el host", async () => {
-    process.env.APP_BASE_URL = "https://cym.example";
+  it("no usa un origen que no coincide con el host", async () => {
+    delete process.env.APP_BASE_URL;
 
     mockedHeaders.mockResolvedValue(
       new Headers({
@@ -69,7 +82,7 @@ describe("getAppBaseUrl", () => {
       }),
     );
 
-    await expect(getAppBaseUrl()).resolves.toBe("https://cym.example");
+    await expect(getAppBaseUrl()).resolves.toBeNull();
   });
 });
 

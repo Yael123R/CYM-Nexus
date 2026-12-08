@@ -11,6 +11,36 @@
     "confirm": "Confirm",
     "cancel": "Cancel"
   },
+  "adminDashboard": {
+    "title": "Panel operativo | CYM",
+    "eyebrow": "Panel operativo",
+    "welcome": "Hola, {name}",
+    "description": "Resumen del taller y acceso rápido a las órdenes de servicio técnico y garantía.",
+    "newOrder": "Registrar orden",
+    "viewOrders": "Ver órdenes",
+    "metrics": {
+      "active": "Órdenes activas",
+      "activeHint": "Aún no entregadas al cliente.",
+      "service": "Servicio técnico",
+      "serviceHint": "Órdenes de servicio técnico activas.",
+      "guarantee": "Garantías RMA",
+      "guaranteeHint": "Órdenes de garantía activas.",
+      "ready": "Listas para entrega",
+      "readyHint": "Servicio y garantía pendientes de recojo."
+    },
+    "status": {
+      "title": "Órdenes por estado",
+      "description": "Distribución de las órdenes activas.",
+      "empty": "No hay órdenes activas para mostrar."
+    },
+    "recent": {
+      "title": "Últimas órdenes",
+      "description": "Los registros más recientes del taller.",
+      "viewAll": "Ver todas",
+      "emptyTitle": "Todavía no hay órdenes",
+      "emptyDescription": "Registra la primera orden para comenzar el seguimiento."
+    }
+  },
   "sidebar": {
     "groups": {
       "menu": "Menu",
@@ -133,8 +163,8 @@
     }
   },
   "header": {
-    "searchPlaceholder": "Search or type command...",
-    "toggleSidebar": "Toggle Sidebar",
+    "searchPlaceholder": "Buscar orden por cliente, DNI/RUC o serie...",
+    "toggleSidebar": "Mostrar u ocultar menú",
     "notifications": {
       "title": "Notification",
       "requestsPermission": "requests permission to change",
@@ -475,6 +505,7 @@
       "copy": "Copiar enlace",
       "copied": "Enlace copiado",
       "copyError": "No se pudo copiar. Selecciona el enlace manualmente.",
+      "copyUnavailable": "Regenera un enlace para poder copiarlo.",
       "close": "Cerrar",
       "qrLoading": "Generando código QR...",
       "qrError": "No se pudo generar el código QR. Utiliza el enlace de seguimiento.",

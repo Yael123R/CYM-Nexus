@@ -3,11 +3,30 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
 
+function getDevOrigins(): string[] {
+  const origins = new Set(["localhost", "127.0.0.1"]);
+
+  for (const value of [process.env.APP_BASE_URL, process.env.BETTER_AUTH_URL]) {
+    if (!value?.trim()) {
+      continue;
+    }
+
+    try {
+      const url = new URL(value.trim());
+
+      if (url.protocol === "http:" || url.protocol === "https:") {
+        origins.add(url.hostname);
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return [...origins];
+}
+
 const nextConfig: NextConfig = {
-  allowedDevOrigins: [
-    "192.168.1.58",
-    "172.19.128.1",
-  ],
+  allowedDevOrigins: getDevOrigins(),
 
   /* config options here */
   webpack(config) {
@@ -69,7 +88,28 @@ const nextConfig: NextConfig = {
     ];
   },
   redirects() {
+    const retiredAdminPages = [
+      "/admin/blank",
+      "/admin/basic-tables",
+      "/admin/calendar",
+      "/admin/form-elements",
+      "/admin/profile",
+      "/admin/bar-chart",
+      "/admin/line-chart",
+      "/admin/alerts",
+      "/admin/avatars",
+      "/admin/badge",
+      "/admin/buttons",
+      "/admin/images",
+      "/admin/videos",
+    ];
+
     return [
+      ...retiredAdminPages.map((source) => ({
+        source,
+        destination: "/admin",
+        permanent: false,
+      })),
       {
         source: "/signin",
         destination: "/admin/login",

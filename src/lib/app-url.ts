@@ -23,6 +23,12 @@ function normalizeBaseUrl(value: string | null | undefined): string | null {
 }
 
 export async function getAppBaseUrl(): Promise<string | null> {
+  const configuredBaseUrl = normalizeBaseUrl(process.env.APP_BASE_URL);
+
+  if (configuredBaseUrl) {
+    return configuredBaseUrl;
+  }
+
   const requestHeaders = await headers();
 
   const origin = requestHeaders.get("origin");
@@ -40,7 +46,7 @@ export async function getAppBaseUrl(): Promise<string | null> {
     }
   }
 
-  return normalizeBaseUrl(process.env.APP_BASE_URL);
+  return null;
 }
 
 export async function buildTrackingUrl(token: string): Promise<string | null> {

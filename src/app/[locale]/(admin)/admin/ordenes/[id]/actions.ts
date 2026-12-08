@@ -11,12 +11,17 @@ import {
   TokenVersionConflictError,
 } from "@/lib/orders/tracking-token-lifecycle";
 import {
+  getTrackingLink,
   regenerateTrackingToken,
   revokeTrackingToken,
 } from "@/lib/orders/tracking-token-service";
 
 export type TrackingActionErrorCode =
   "unauthorized" | "notFound" | "conflict" | "config" | "generic";
+
+export type GetTrackingLinkActionResult =
+  | { ok: true; trackingUrl: string }
+  | { ok: false; code: TrackingActionErrorCode };
 
 export type RevokeTrackingTokenActionResult =
   { ok: true; revoked: boolean } | { ok: false; code: TrackingActionErrorCode };
@@ -59,6 +64,26 @@ function mapTrackingError(error: unknown): TrackingActionErrorCode {
   }
 
   return "generic";
+}
+
+export async function getTrackingLinkAction(
+  orderId: string,
+): Promise<GetTrackingLinkActionResult> {
+  if (!isValidAdminOrderId(orderId)) {
+    return { ok: false, code: "notFound" };
+  }
+
+  try {
+    const trackingUrl = await getTrackingLink(orderId);
+
+    if (!trackingUrl) {
+      return { ok: false, code: "notFound" };
+    }
+
+    return { ok: true, trackingUrl };
+  } catch (error) {
+    return { ok: false, code: mapTrackingError(error) };
+  }
 }
 
 export async function revokeTrackingTokenAction(

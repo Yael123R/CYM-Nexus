@@ -15,7 +15,10 @@ import {
   OrderStatusNotFoundError,
   OrderStatusTerminalError,
 } from "./advance-order-status";
+import { getAdminOrderDetailById } from "./admin-order-detail";
 import { createOrder } from "./create-order";
+import { getPublicOrderByToken } from "./public-order";
+import { buildPublicTrackingSteps } from "./public-tracking-steps";
 
 beforeEach(async () => {
   await truncateOrders();
@@ -25,7 +28,7 @@ afterAll(async () => {
   await disconnectTestPrisma();
 });
 
-async function createTestOrder(type: OrderType) {
+async function createTestOrderResult(type: OrderType) {
   const prisma = getTestPrisma();
   const actor = await createTestStaffUser("personal");
   const created = await createOrder(prisma, actor.id, {
@@ -45,6 +48,12 @@ async function createTestOrder(type: OrderType) {
     reportedIssue: "No enciende",
     observations: null,
   });
+
+  return created;
+}
+
+async function createTestOrder(type: OrderType) {
+  const created = await createTestOrderResult(type);
 
   return created.order;
 }
@@ -108,6 +117,43 @@ describe("advanceOrderStatusForActor", () => {
         advanceOrderStatusForActor(prisma, order.id, current),
       ).resolves.toMatchObject({ status: next });
     }
+  });
+
+  it("refleja ENTREGADO en el detalle administrativo y en el portal", async () => {
+    const prisma = getTestPrisma();
+    const created = await createTestOrderResult(OrderType.SERVICIO_TECNICO);
+
+    for (const status of [
+      OrderStatus.INGRESADO,
+      OrderStatus.EN_DIAGNOSTICO,
+      OrderStatus.EN_REPARACION,
+      OrderStatus.LISTO_PARA_ENTREGA,
+    ]) {
+      await advanceOrderStatusForActor(prisma, created.order.id, status);
+    }
+
+    const detail = await getAdminOrderDetailById(prisma, created.order.id);
+    const publicOrder = await getPublicOrderByToken(
+      prisma,
+      created.trackingToken,
+    );
+
+    expect(detail?.status).toBe(OrderStatus.ENTREGADO);
+    expect(publicOrder?.status).toBe(OrderStatus.ENTREGADO);
+    expect(detail?.statusUpdatedAt.getTime()).toBeGreaterThanOrEqual(
+      detail?.createdAt.getTime() ?? 0,
+    );
+
+    const steps = buildPublicTrackingSteps(
+      OrderType.SERVICIO_TECNICO,
+      OrderStatus.ENTREGADO,
+    );
+
+    expect(steps.currentIndex).toBe(4);
+    expect(steps.steps.at(-1)).toEqual({
+      key: "delivered",
+      state: "current",
+    });
   });
 
   it("rechaza un estado esperado incompatible con el tipo", async () => {

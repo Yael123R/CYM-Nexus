@@ -14,12 +14,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { LinkIcon, RegenerateIcon } from "@/icons";
+import { CheckCircleIcon, CopyIcon, LinkIcon, RegenerateIcon } from "@/icons";
 import {
+  getTrackingLinkAction,
   regenerateTrackingTokenAction,
   revokeTrackingTokenAction,
   type TrackingActionErrorCode,
 } from "@/app/[locale]/(admin)/admin/ordenes/[id]/actions";
+import { copyTextToClipboard } from "@/utils";
 
 import TrackingLinkResult from "./tracking-link-result";
 
@@ -54,6 +56,8 @@ export default function TrackingLinkActions({
   );
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [copyPending, setCopyPending] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [resultOpen, setResultOpen] = useState(false);
   const [trackingUrl, setTrackingUrl] = useState("");
   const pendingRef = useRef(false);
@@ -73,9 +77,55 @@ export default function TrackingLinkActions({
     }
   };
 
+  const handleCopy = async () => {
+    if (copyPending || revoked) {
+      return;
+    }
+
+    setCopyPending(true);
+    setCopied(false);
+    setFeedback(null);
+
+    try {
+      const result = await getTrackingLinkAction(orderId);
+
+      if (!result.ok) {
+        setFeedback({
+          variant: "destructive",
+          message: errorMessage(result.code),
+        });
+        return;
+      }
+
+      const wasCopied = await copyTextToClipboard(result.trackingUrl);
+
+      if (!wasCopied) {
+        setFeedback({
+          variant: "destructive",
+          message: t("tracking.copyError"),
+        });
+        return;
+      }
+
+      setCopied(true);
+      setFeedback({
+        variant: "success",
+        message: t("tracking.copied"),
+      });
+    } catch {
+      setFeedback({
+        variant: "destructive",
+        message: t("tracking.errors.generic"),
+      });
+    } finally {
+      setCopyPending(false);
+    }
+  };
+
   const openConfirm = (action: TrackingAction) => {
     setConfirmError(null);
     setFeedback(null);
+    setCopied(false);
     setConfirmAction(action);
   };
 
@@ -108,6 +158,7 @@ export default function TrackingLinkActions({
         }
 
         setRevoked(true);
+        setCopied(false);
         setConfirmAction(null);
         setFeedback({
           variant: result.revoked ? "success" : "warning",
@@ -171,22 +222,44 @@ export default function TrackingLinkActions({
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <Button
             type="button"
-            variant="outline"
-            onClick={() => openConfirm("revoke")}
-            disabled={isProcessing}
+            onClick={handleCopy}
+            disabled={isProcessing || copyPending || revoked}
+            title={revoked ? t("tracking.copyUnavailable") : undefined}
           >
-            <LinkIcon />
-            {t("tracking.revoke")}
+            {copyPending ? (
+              <Spinner />
+            ) : copied ? (
+              <CheckCircleIcon />
+            ) : (
+              <CopyIcon />
+            )}
+            {copied ? t("tracking.copied") : t("tracking.copy")}
           </Button>
           <Button
             type="button"
+            variant="outline"
             onClick={() => openConfirm("regenerate")}
-            disabled={isProcessing}
+            disabled={isProcessing || copyPending}
           >
             <RegenerateIcon />
             {t("tracking.regenerate")}
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => openConfirm("revoke")}
+            disabled={isProcessing || copyPending || revoked}
+          >
+            <LinkIcon />
+            {t("tracking.revoke")}
+          </Button>
         </div>
+
+        {revoked && (
+          <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
+            {t("tracking.copyUnavailable")}
+          </p>
+        )}
 
         {feedback && (
           <Alert className="mt-4" variant={feedback.variant}>

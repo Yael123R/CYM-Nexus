@@ -7,6 +7,7 @@ import { admin } from "better-auth/plugins";
 
 import { ac, staffRoles } from "@/lib/auth-permissions";
 import { DEFAULT_STAFF_ROLE, isStaffRole } from "@/lib/auth-roles";
+import { getAuthAllowedHosts, getAuthProtocol } from "@/lib/auth-hosts";
 import { prisma } from "@/lib/prisma";
 
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -17,16 +18,16 @@ if (!secret) {
   );
 }
 
+const authBaseUrl = process.env.BETTER_AUTH_URL ?? process.env.APP_BASE_URL;
+
 export const auth = betterAuth({
   secret,
   baseURL: {
-    allowedHosts: [
-      "localhost:3000",
-      "127.0.0.1:3000",
-      "192.168.1.58:3000",
-      "172.19.128.1:3000",
-    ],
-    protocol: "http",
+    allowedHosts: getAuthAllowedHosts([
+      process.env.BETTER_AUTH_URL,
+      process.env.APP_BASE_URL,
+    ]),
+    protocol: getAuthProtocol(authBaseUrl),
   },
   database: prismaAdapter(prisma, {
     provider: "postgresql",

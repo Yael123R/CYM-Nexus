@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CheckCircleIcon, CopyIcon } from "@/icons";
+import { copyTextToClipboard } from "@/utils";
 
 interface TrackingLinkResultProps {
   open: boolean;
@@ -69,35 +70,9 @@ export default function TrackingLinkResult({
   }, [open, trackingUrl]);
 
   const handleCopy = async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(trackingUrl);
-        setCopyState("copied");
-        return;
-      }
-    } catch {
-      // Si Clipboard API está bloqueada, intentamos el método alternativo.
-    }
+    const copied = await copyTextToClipboard(trackingUrl);
 
-    const textArea = document.createElement("textarea");
-    textArea.value = trackingUrl;
-    textArea.setAttribute("readonly", "");
-    textArea.style.position = "fixed";
-    textArea.style.opacity = "0";
-    textArea.style.pointerEvents = "none";
-
-    document.body.appendChild(textArea);
-    textArea.select();
-    textArea.setSelectionRange(0, textArea.value.length);
-
-    try {
-      const copied = document.execCommand("copy");
-      setCopyState(copied ? "copied" : "error");
-    } catch {
-      setCopyState("error");
-    } finally {
-      document.body.removeChild(textArea);
-    }
+    setCopyState(copied ? "copied" : "error");
   };
 
   const handleOpenChange = (nextOpen: boolean) => {

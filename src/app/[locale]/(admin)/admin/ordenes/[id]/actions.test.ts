@@ -6,6 +6,7 @@ vi.mock("next/headers", () => ({
 
 const mocks = vi.hoisted(() => ({
   deleteOrder: vi.fn(),
+  getTrackingLink: vi.fn(),
   regenerateTrackingToken: vi.fn(),
   revokeTrackingToken: vi.fn(),
 }));
@@ -28,6 +29,7 @@ vi.mock("@/lib/orders/delete-order-service", () => ({
   deleteOrder: mocks.deleteOrder,
 }));
 vi.mock("@/lib/orders/tracking-token-service", () => ({
+  getTrackingLink: mocks.getTrackingLink,
   regenerateTrackingToken: mocks.regenerateTrackingToken,
   revokeTrackingToken: mocks.revokeTrackingToken,
 }));
@@ -41,6 +43,7 @@ import {
 } from "@/lib/orders/tracking-token-lifecycle";
 import {
   deleteOrderAction,
+  getTrackingLinkAction,
   regenerateTrackingTokenAction,
   revokeTrackingTokenAction,
 } from "./actions";
@@ -49,9 +52,59 @@ const orderId = "clxabcdefghijklmnopqrstuvw";
 
 beforeEach(() => {
   mocks.deleteOrder.mockReset();
+  mocks.getTrackingLink.mockReset();
   mocks.regenerateTrackingToken.mockReset();
   mocks.revokeTrackingToken.mockReset();
   process.env.APP_BASE_URL = "https://cym.example";
+});
+
+describe("getTrackingLinkAction", () => {
+  it("devuelve el enlace activo sin exponer el token por separado", async () => {
+    mocks.getTrackingLink.mockResolvedValue(
+      "https://cym.example/s/token-activo",
+    );
+
+    await expect(getTrackingLinkAction(orderId)).resolves.toEqual({
+      ok: true,
+      trackingUrl: "https://cym.example/s/token-activo",
+    });
+    expect(mocks.getTrackingLink).toHaveBeenCalledWith(orderId);
+  });
+
+  it("no consulta una orden con id inválido", async () => {
+    await expect(getTrackingLinkAction("../etc/passwd")).resolves.toEqual({
+      ok: false,
+      code: "notFound",
+    });
+    expect(mocks.getTrackingLink).not.toHaveBeenCalled();
+  });
+
+  it("devuelve notFound si el enlace está revocado o no existe", async () => {
+    mocks.getTrackingLink.mockResolvedValue(null);
+
+    await expect(getTrackingLinkAction(orderId)).resolves.toEqual({
+      ok: false,
+      code: "notFound",
+    });
+  });
+
+  it("rechaza una sesión no autorizada", async () => {
+    mocks.getTrackingLink.mockRejectedValue(new StaffAuthorizationError());
+
+    await expect(getTrackingLinkAction(orderId)).resolves.toEqual({
+      ok: false,
+      code: "unauthorized",
+    });
+  });
+
+  it("devuelve un error genérico sin exponer detalles internos", async () => {
+    mocks.getTrackingLink.mockRejectedValue(new Error("fallo interno"));
+
+    await expect(getTrackingLinkAction(orderId)).resolves.toEqual({
+      ok: false,
+      code: "generic",
+    });
+  });
 });
 
 describe("revokeTrackingTokenAction", () => {
