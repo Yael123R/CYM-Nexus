@@ -83,6 +83,7 @@ Todas las historias inician en `pendiente`.
 | Por asignar | WhatsApp | Notificaciones/comunicación por WhatsApp. | pendiente |
 | Por asignar | Dashboard | Panel de indicadores operativos. | pendiente |
 | Por asignar | Configuración | Configuración del sistema. | pendiente |
+| MVP-5 | Demostración integral (MVP) | Dashboard operativo, navegación sin rutas de plantilla, enlace de seguimiento copiable, seed idempotente en `cym_demo` y guion de demostración. | en curso |
 
 ## Preguntas abiertas con CYM
 

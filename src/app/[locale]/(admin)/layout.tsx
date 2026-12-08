@@ -9,5 +9,13 @@ export default async function AdminLayout({
 }) {
   const session = await requireStaffSession();
 
-  return <AdminShell role={session.role}>{children}</AdminShell>;
+  return (
+    <AdminShell
+      role={session.role}
+      userName={session.user.name}
+      userEmail={session.user.email}
+    >
+      {children}
+    </AdminShell>
+  );
 }

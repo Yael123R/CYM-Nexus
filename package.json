@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:demo": "node scripts/start-demo.mjs",
     "build": "next build",
     "start": "next start",
+    "start:demo": "node scripts/start-demo.mjs start",
     "lint": "eslint .",
     "test": "vitest run --config vitest.config.ts",
     "test:unit": "vitest run --config vitest.config.ts",
@@ -14,6 +16,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:seed:demo": "tsx --conditions=react-server prisma/seed-demo.ts",
+    "db:demo:migrate": "prisma migrate deploy --config prisma.demo.config.ts",
     "db:studio": "prisma studio",
     "db:test:migrate": "prisma migrate deploy --config prisma.test.config.ts"
   },

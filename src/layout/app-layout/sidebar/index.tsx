@@ -12,7 +12,6 @@ import { navItems, othersItems, supportItems } from "./data";
 import { canAccessNavItem } from "./role-filter";
 import AppSidebarHeader from "./sidebar-header";
 import SidebarNavGroup from "./sidebar-nav-group";
-import SidebarWidget from "./sidebar-widget";
 import { MenuType, NavItem } from "./types";
 
 const menuSections: { type: MenuType; labelKey: string; items: NavItem[] }[] = [
@@ -97,8 +96,6 @@ export default function AppSidebar({ role }: { role: StaffRole }) {
             ))}
           </div>
         </nav>
-
-        <SidebarWidget />
       </SidebarContent>
     </Sidebar>
   );

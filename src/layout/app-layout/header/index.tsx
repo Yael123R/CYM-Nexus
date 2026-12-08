@@ -12,14 +12,19 @@ import {
 import { useSidebar } from "@/components/ui/sidebar";
 import { Link } from "@/i18n/navigation";
 import { HorizontalDotsIcon, MenuTwoIcon, SearchIcon, XIcon } from "@/icons";
-import NotificationDropdown from "@/layout/header/notification-dropdown";
 import ThemeToggleButton from "@/layout/header/theme-toggler";
 import UserDropdown from "@/layout/header/user-dropdown";
 import { cn } from "@/utils";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-export default function AppHeader() {
+export default function AppHeader({
+  userName,
+  userEmail,
+}: {
+  userName: string;
+  userEmail: string;
+}) {
   const t = useTranslations("header");
   const inputRef = useRef<HTMLInputElement>(null);
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
@@ -78,7 +83,7 @@ export default function AppHeader() {
           </Button>
 
           <div className="hidden xl:block">
-            <form onSubmit={(e) => e.preventDefault()}>
+            <form action="/admin/ordenes" method="get">
               <Field className="xl:w-107.5">
                 <InputGroup className="border-gray-200 bg-transparent dark:border-gray-800 dark:bg-white/3">
                   <InputGroupAddon align="inline-start">
@@ -86,7 +91,8 @@ export default function AppHeader() {
                   </InputGroupAddon>
                   <InputGroupInput
                     ref={inputRef}
-                    type="text"
+                    type="search"
+                    name="q"
                     placeholder={t("searchPlaceholder")}
                     className="text-gray-800 placeholder:text-gray-400 dark:text-white/90 dark:placeholder:text-white/30"
                   />
@@ -97,7 +103,7 @@ export default function AppHeader() {
                       size="sm"
                       className="cursor-pointer gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-1.75 py-[4.5px] text-xs tracking-[-0.2px] text-gray-500 shadow-none dark:border-gray-800 dark:bg-white/3 dark:text-gray-400"
                     >
-                      <span>⌘</span>
+                      <span>Ctrl</span>
                       <span>K</span>
                     </Badge>
                   </InputGroupAddon>
@@ -116,10 +122,8 @@ export default function AppHeader() {
         >
           <div className="flex items-center gap-2 2xsm:gap-3">
             <ThemeToggleButton />
-
-            <NotificationDropdown />
           </div>
-          <UserDropdown />
+          <UserDropdown userName={userName} userEmail={userEmail} />
         </div>
       </div>
     </header>

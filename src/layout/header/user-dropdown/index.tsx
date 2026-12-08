@@ -1,48 +1,34 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
+import {
+  Avatar,
+  AvatarFallback,
+} from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
-import { getLanguage, languages } from "@/i18n/languages";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
-import {
-  ChevronDownIcon,
-  GearIcon,
-  GlobeIcon,
-  InfoCircleIcon,
-  LogOutIcon,
-  UserCircleIcon,
-} from "@/icons";
+import { ChevronDownIcon, LogOutIcon } from "@/icons";
 import { signOutAction } from "@/lib/auth-actions";
-import { cn } from "@/utils";
-import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
+import { cn, getInitials } from "@/utils";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-export default function UserDropdown() {
+interface UserDropdownProps {
+  userName: string;
+  userEmail: string;
+}
+
+export default function UserDropdown({
+  userName,
+  userEmail,
+}: UserDropdownProps) {
   const t = useTranslations("userDropdown");
-  const locale = useLocale() as Locale;
-  const router = useRouter();
-  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningOut, startSignOut] = useTransition();
-
-  const currentLang = getLanguage(locale);
-  const CurrentFlagIcon = currentLang.FlagIcon;
-
-  const handleSelectLanguage = (id: Locale) => {
-    router.replace(pathname, { locale: id });
-  };
 
   const handleSignOut = () => {
     setIsOpen(false);
@@ -55,16 +41,13 @@ export default function UserDropdown() {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400">
-        <span className="me-3 h-11 w-11 overflow-hidden rounded-lg">
-          <Image
-            width={44}
-            height={44}
-            src="/images/user/owner.png"
-            alt="User"
-          />
-        </span>
+        <Avatar size="default" className="me-3">
+          <AvatarFallback>{getInitials(userName)}</AvatarFallback>
+        </Avatar>
 
-        <span className="me-1 block text-sm font-medium">Musharof</span>
+        <span className="me-1 hidden max-w-40 truncate text-sm font-medium sm:block">
+          {userName}
+        </span>
 
         <ChevronDownIcon
           className={cn(
@@ -76,90 +59,13 @@ export default function UserDropdown() {
 
       <DropdownMenuContent align="end" sideOffset={12} className="w-65 p-3">
         <div className="px-3 py-2">
-          <span className="block text-sm font-medium text-gray-700 dark:text-gray-400">
-            Musharof Chowdhury
+          <span className="block truncate text-sm font-medium text-gray-700 dark:text-gray-400">
+            {userName}
           </span>
-          <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
-            randomuser@pimjo.com
+          <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">
+            {userEmail}
           </span>
         </div>
-
-        <DropdownMenuSeparator />
-
-        <DropdownMenuItem render={<Link href="/profile" />}>
-          <UserCircleIcon className="size-6" />
-          {t("editProfile")}
-        </DropdownMenuItem>
-
-        <DropdownMenuItem render={<Link href="/profile" />}>
-          <GearIcon className="size-6" />
-          {t("accountSettings")}
-        </DropdownMenuItem>
-
-        <DropdownMenuItem render={<Link href="/profile" />}>
-          <InfoCircleIcon className="size-6" />
-          {t("support")}
-        </DropdownMenuItem>
-
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <GlobeIcon className="size-6" />
-            <span>{t("language")}</span>
-            <Badge
-              variant="light"
-              color="gray"
-              size="sm"
-              className="ms-auto me-1 h-auto gap-1.5 border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-700 text-shadow-none dark:border-gray-800 dark:bg-white/3 dark:text-gray-300 dark:text-shadow-none [&>svg]:size-3.5"
-            >
-              <span>{currentLang.shortName}</span>
-              <CurrentFlagIcon className="size-3.5 shrink-0 overflow-hidden rounded-full" />
-            </Badge>
-          </DropdownMenuSubTrigger>
-
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent className="w-56 p-2">
-              {languages.map((language) => {
-                const isSelected = locale === language.id;
-                const FlagIcon = language.FlagIcon;
-
-                return (
-                  <DropdownMenuItem
-                    key={language.id}
-                    onClick={() => handleSelectLanguage(language.id)}
-                    className={cn(
-                      "flex items-center justify-between gap-2",
-                      isSelected &&
-                        "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400",
-                    )}
-                  >
-                    <span className="flex items-center gap-2">
-                      <span
-                        className={cn(
-                          "size-1.5 shrink-0 rounded-full transition-opacity",
-                          isSelected
-                            ? "bg-brand-500 opacity-100 dark:bg-brand-400"
-                            : "opacity-0",
-                        )}
-                      />
-                      <FlagIcon className="size-5 shrink-0 overflow-hidden rounded-full" />
-                      <span className="truncate">{language.name}</span>
-                    </span>
-
-                    {language.badge && (
-                      <Badge
-                        variant="light"
-                        color="warning"
-                        className="rounded text-xs"
-                      >
-                        {language.badge}
-                      </Badge>
-                    )}
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
-        </DropdownMenuSub>
 
         <DropdownMenuSeparator />
 

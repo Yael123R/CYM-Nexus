@@ -1,40 +1,41 @@
-import DemographicCard from "@/components/main/dashboard/ecommerce/demographic-card";
-import EcommerceMetrics from "@/components/main/dashboard/ecommerce/metrics";
-import MonthlySalesChart from "@/components/main/dashboard/ecommerce/monthly-sales-chart";
-import MonthlyTarget from "@/components/main/dashboard/ecommerce/monthly-target";
-import RecentOrders from "@/components/main/dashboard/ecommerce/recent-orders";
-import StatisticsChart from "@/components/main/dashboard/ecommerce/statistics-chart";
 import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Panel administrativo | CYM",
-  description: "Panel administrativo de CYM Computadoras e Ingeniería.",
-};
+import OperationsDashboard from "@/components/main/dashboard/operations";
+import { STAFF_ROLES } from "@/lib/auth-roles";
+import { requireStaffRole } from "@/lib/auth-staff-role";
+import { getAdminDashboardData } from "@/lib/orders/admin-order-dashboard";
+import { canCreateOrders } from "@/lib/orders/order-access";
+import { prisma } from "@/lib/prisma";
 
-export default function Ecommerce() {
+interface AdminHomePageProps {
+  params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: AdminHomePageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "adminDashboard" });
+
+  return {
+    title: t("title"),
+    description: t("description"),
+  };
+}
+
+export default async function AdminHomePage({ params }: AdminHomePageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const session = await requireStaffRole(...STAFF_ROLES);
+  const data = await getAdminDashboardData(prisma);
+
   return (
-    <div className="grid grid-cols-12 gap-4 md:gap-6">
-      <div className="col-span-12 space-y-6 xl:col-span-7">
-        <EcommerceMetrics />
-
-        <MonthlySalesChart />
-      </div>
-
-      <div className="col-span-12 xl:col-span-5">
-        <MonthlyTarget />
-      </div>
-
-      <div className="col-span-12">
-        <StatisticsChart />
-      </div>
-
-      <div className="col-span-12 xl:col-span-5">
-        <DemographicCard />
-      </div>
-
-      <div className="col-span-12 xl:col-span-7">
-        <RecentOrders />
-      </div>
-    </div>
+    <OperationsDashboard
+      data={data}
+      userName={session.user.name}
+      canCreateOrder={canCreateOrders(session.role)}
+    />
   );
 }
