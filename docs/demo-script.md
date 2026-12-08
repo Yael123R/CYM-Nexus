@@ -72,7 +72,7 @@ Los correlativos pueden variar si la base demo no estaba vacía; el seed imprime
 - **Sin celular o sin Wi-Fi**: mostrar el portal en una segunda pestaña usando el enlace copiado y explicar que el QR contiene ese mismo enlace.
 - **IP distinta**: actualizar `APP_BASE_URL` con la IP vigente, reiniciar el servidor y regenerar/volver a copiar el enlace. Los QR impresos con la IP anterior no sirven fuera de esa red.
 - **Base demo vacía o corrupta**: volver a ejecutar `npm run db:demo:migrate` y `npm run db:seed:demo`; no ejecutar el seed contra `cym_dev`.
-- **Puerto ocupado**: detener el proceso de Next.js anterior o iniciar con otro puerto y actualizar `APP_BASE_URL` en consecuencia.
+- **Puerto ocupado**: detener el proceso de Next.js anterior o iniciar con otro puerto. La aplicación toma el puerto real del servidor para el enlace y el QR; no ejecutes dos instancias con bases distintas (`cym_dev` y `cym_demo`) compartiendo el mismo puerto o la misma URL pública.
 
 ## 7. Evidencia mínima a recoger
 

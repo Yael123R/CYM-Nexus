@@ -1,30 +1,52 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { getAuthAllowedHosts, getAuthProtocol } from "./auth-hosts";
 
+const originalPort = process.env.PORT;
+
+afterEach(() => {
+  if (originalPort === undefined) {
+    delete process.env.PORT;
+  } else {
+    process.env.PORT = originalPort;
+  }
+});
+
 describe("getAuthAllowedHosts", () => {
   it("incluye localhost y los hosts configurados sin duplicados", () => {
-    expect(
-      getAuthAllowedHosts([
-        "http://localhost:3000",
-        "http://192.168.1.58:3000",
-        "https://demo.cym.example",
-        "no-es-url",
-        undefined,
-      ]),
-    ).toEqual([
-      "localhost:3000",
-      "127.0.0.1:3000",
-      "192.168.1.58:3000",
-      "demo.cym.example",
+    const hosts = getAuthAllowedHosts([
+      "http://localhost:3000",
+      "http://192.168.1.58:3000",
+      "https://demo.cym.example",
+      "no-es-url",
+      undefined,
     ]);
+
+    expect(hosts).toEqual(
+      expect.arrayContaining([
+        "localhost:3000",
+        "127.0.0.1:3000",
+        "192.168.1.58:3000",
+        "demo.cym.example",
+      ]),
+    );
+    expect(new Set(hosts).size).toBe(hosts.length);
+  });
+
+  it("incluye los hosts locales con el puerto real de la instancia", () => {
+    process.env.PORT = "3001";
+
+    const hosts = getAuthAllowedHosts(["http://localhost:3000"]);
+
+    expect(hosts).toContain("localhost:3001");
+    expect(hosts).toContain("127.0.0.1:3001");
   });
 
   it("no agrega protocolos no permitidos", () => {
-    expect(getAuthAllowedHosts(["ftp://cym.example"])).toEqual([
-      "localhost:3000",
-      "127.0.0.1:3000",
-    ]);
+    const hosts = getAuthAllowedHosts(["ftp://cym.example"]);
+
+    expect(hosts).not.toContain("cym.example");
+    expect(hosts).toEqual(expect.arrayContaining(["localhost:3000"]));
   });
 });
 

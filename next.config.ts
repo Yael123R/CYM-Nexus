@@ -1,10 +1,26 @@
+import { networkInterfaces } from "node:os";
+
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
 
+function getLocalHostnames(): string[] {
+  const hostnames = new Set(["localhost", "127.0.0.1"]);
+
+  for (const addresses of Object.values(networkInterfaces())) {
+    for (const address of addresses ?? []) {
+      if (address.family === "IPv4" && !address.internal) {
+        hostnames.add(address.address);
+      }
+    }
+  }
+
+  return [...hostnames];
+}
+
 function getDevOrigins(): string[] {
-  const origins = new Set(["localhost", "127.0.0.1"]);
+  const origins = new Set(getLocalHostnames());
 
   for (const value of [process.env.APP_BASE_URL, process.env.BETTER_AUTH_URL]) {
     if (!value?.trim()) {
