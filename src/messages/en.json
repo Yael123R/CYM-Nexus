@@ -185,6 +185,59 @@
   "portal": {
     "brand": "CYM",
     "brandName": "CYM Computadoras e Ingeniería",
+    "lobby": {
+      "badge": "Servicio técnico y garantías RMA",
+      "title": "Tu servicio técnico, siempre a la vista.",
+      "description": "En CYM registramos cada ingreso y te damos un enlace privado para seguir el avance de tu equipo, sin crear cuentas ni compartir datos personales.",
+      "privateNote": "Tu enlace de seguimiento es privado. No lo compartas con terceros.",
+      "staffCta": "Acceso del personal",
+      "clientCta": "Cómo seguir mi orden",
+      "preview": {
+        "eyebrow": "Vista del cliente",
+        "badge": "Ejemplo",
+        "title": "Seguimiento de tu orden",
+        "description": "Servicio técnico",
+        "caption": "El estado se actualiza desde el taller.",
+        "steps": {
+          "received": "Equipo recibido",
+          "diagnosis": "En diagnóstico",
+          "ready": "Listo para entrega"
+        }
+      },
+      "access": {
+        "eyebrow": "Accesos",
+        "title": "Todo lo que necesitas, en un solo lugar",
+        "client": {
+          "title": "Para clientes",
+          "description": "Si recibiste un comprobante con QR o un enlace por WhatsApp, ya puedes consultar el avance de tu orden.",
+          "bullet1": "No necesitas usuario ni contraseña.",
+          "bullet2": "Solo verás la información autorizada.",
+          "action": "Ver cómo seguir mi orden"
+        },
+        "staff": {
+          "title": "Para personal CYM",
+          "description": "Registra órdenes, actualiza estados y gestiona los enlaces de seguimiento desde el panel operativo.",
+          "action": "Acceso del personal",
+          "helper": "Acceso exclusivo para cuentas autorizadas."
+        }
+      },
+      "steps": {
+        "eyebrow": "Seguimiento simple",
+        "title": "Cómo seguir tu orden",
+        "description": "No necesitas crear una cuenta. El acceso está en el comprobante que te entregamos.",
+        "step1Title": "Escanea el QR",
+        "step1Description": "Está impreso en el comprobante de recepción que te entregamos en el taller.",
+        "step2Title": "Abre el enlace",
+        "step2Description": "Si prefieres, usa el enlace privado que enviamos a tu WhatsApp.",
+        "step3Title": "Revisa el avance",
+        "step3Description": "Consulta la etapa actual de tu equipo cuando lo necesites."
+      },
+      "help": {
+        "title": "¿No encuentras tu QR o enlace?",
+        "description": "Escríbenos por WhatsApp y te ayudamos a ubicar el seguimiento de tu orden.",
+        "action": "Escribir por WhatsApp"
+      }
+    },
     "home": {
       "badge": "Seguimiento de órdenes",
       "title": "Sigue el avance de tu orden",
