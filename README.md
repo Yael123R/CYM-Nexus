@@ -1,345 +1,386 @@
-# TailAdmin Next.js - Free Next.js Tailwind Admin Dashboard Template
+# CYM Nexus
 
-TailAdmin is a free and open-source admin dashboard template built on **Next.js and Tailwind CSS** providing developers with everything they need to create a feature-rich and data-driven: back-end, dashboard, or admin panel solution for any sort of web project.
+Sistema de Servicio Técnico y Garantías (RMA) para **CYM Computadoras e Ingeniería SAC**, taller ubicado en Trujillo, Perú.
 
-![TailAdmin - Next.js Dashboard Preview](./banner.png)
+CYM Nexus centraliza la recepción de equipos, el seguimiento interno de las órdenes y la consulta pública del avance mediante un enlace privado o un código QR. El cliente no necesita crear una cuenta ni recordar contraseñas.
 
-With TailAdmin Next.js, you get access to all the necessary dashboard UI components, elements, and pages required to build a high-quality and complete dashboard or admin panel. Whether you're building a dashboard or admin panel for a complex web application or a simple website.
+## Entornos
 
-TailAdmin utilizes the powerful features of **Next.js 16** and common features of Next.js such as server-side rendering (SSR), static site generation (SSG), and seamless API route integration. Combined with the advancements of **React 19** and the robustness of **TypeScript**, TailAdmin is the perfect solution to help get your project up and running quickly.
+| Entorno     | URL                                   |
+| ----------- | ------------------------------------- |
+| Producción  | https://cym-nexus.vercel.app          |
+| Demo        | https://cym-nexus-demo.vercel.app     |
+| Repositorio | https://github.com/Yael123R/CYM-Nexus |
 
-## Overview
+La demo utiliza datos ficticios y credenciales independientes. No debe usarse con información real de clientes.
 
-TailAdmin provides essential UI components and layouts for building feature-rich, data-driven admin dashboards and control panels. It's built on:
+## Descripción
 
-- Next.js 16.x
-- React 19
-- TypeScript
-- Tailwind CSS V4
+El sistema tiene dos experiencias diferenciadas:
 
-### Quick Links
+- **Portal público:** lobby informativo en `/` y seguimiento de una orden en `/s/[token]`. El acceso se realiza con el enlace privado o el QR entregado al crear la orden.
+- **Panel administrativo:** acceso del personal en `/admin/login` para registrar órdenes, consultar la operación, actualizar estados y gestionar los enlaces de seguimiento.
 
-- [✨ Visit Website](https://tailadmin.com)
-- [📄 Documentation](https://tailadmin.com/docs)
-- [⬇️ Download](https://tailadmin.com/download)
-- [🖌️ Figma Design File (Community Edition)](https://www.figma.com/community/file/1463141366275764364)
-- [⚡ Get PRO Version](https://tailadmin.com/pricing)
+El portal público no permite buscar órdenes por correlativo, DNI/RUC ni nombre. El correlativo es solo un identificador visible; la credencial de consulta es el token del enlace.
 
-### Demos
+## Funcionalidades
 
-- [Free Version](https://nextjs-free-demo.tailadmin.com)
-- [Pro Version](https://nextjs-demo.tailadmin.com)
+### Portal público
 
-### Other Versions
+- Lobby de presentación en `/`, con acceso del personal y explicación del seguimiento.
+- Consulta de una orden en `/s/[token]` mediante el token privado.
+- Stepper con el avance de la orden, estado actual, fecha de ingreso y fecha de la última actualización.
+- Resumen del equipo, falla reportada, siguiente paso y datos de contacto del taller.
+- Página no indexable y sin caché: `noindex, nofollow` y `Cache-Control: no-store`.
+- Respuesta genérica e idéntica para tokens inexistentes, inválidos, revocados o de órdenes eliminadas.
+- El portal no expone nombre del cliente, documento, WhatsApp, correo, número de serie ni observaciones internas.
 
-- [Next.js Version](https://github.com/TailAdmin/free-nextjs-admin-dashboard)
-- [React.js Version](https://github.com/TailAdmin/free-react-tailwind-admin-dashboard)
-- [Vue.js Version](https://github.com/TailAdmin/vue-tailwind-admin-dashboard)
-- [Angular Version](https://github.com/TailAdmin/free-angular-tailwind-dashboard)
-- [Laravel Version](https://github.com/TailAdmin/tailadmin-laravel)
+### Panel administrativo
 
-## Installation
+- Login con correo y contraseña en `/admin/login`. El registro público está deshabilitado.
+- Dashboard operativo con órdenes activas, servicio técnico, garantías RMA, órdenes listas para entrega, entregadas, total y últimas órdenes.
+- Listado en `/admin/ordenes` con búsqueda por correlativo, nombre del cliente, documento o serie del equipo; filtros por tipo y estado; paginación en servidor.
+- Alta de órdenes en `/admin/orders/new` para servicio técnico y garantía RMA.
+- Comprobante imprimible en `/admin/ordenes/[id]/comprobante`, con QR y enlace de seguimiento.
+- Detalle de la orden en `/admin/ordenes/[id]`, con datos del cliente, equipo, accesorios, condiciones físicas, falla y observaciones.
+- Avance de estado transaccional y con control de concurrencia.
+- Copia, revocación y regeneración del enlace de seguimiento.
+- Baja lógica de órdenes exclusiva para `superadmin`; al eliminar una orden con enlace activo, el token se revoca.
+- Auditoría de generación, revocación y regeneración del token.
 
-### Prerequisites
+## Seguridad del seguimiento público
 
-To get started with TailAdmin, ensure you have the following prerequisites installed and set up:
+- El token se genera con 32 bytes aleatorios y se codifica en base64url.
+- En la base de datos se guarda el hash SHA-256 para localizar la orden.
+- También se conserva una copia cifrada con AES-256-GCM para que el personal pueda recuperar el enlace cuando sea necesario.
+- El token se puede revocar y regenerar. Al regenerarlo, el token anterior deja de funcionar.
+- Las operaciones sobre el token quedan registradas en `OrderTokenAudit`.
+- Los tokens no deben registrarse en logs ni compartirse fuera de los canales autorizados.
+- La consulta pública solo selecciona los campos expresamente autorizados.
 
-- Node.js 20.x or later
+## Arquitectura y tecnologías
 
-### Cloning the Repository
+| Área                 | Implementación                                 |
+| -------------------- | ---------------------------------------------- |
+| Framework            | Next.js 16 con App Router                      |
+| UI                   | React 19, TypeScript estricto, Tailwind CSS 4  |
+| Componentes          | Base UI y `class-variance-authority`           |
+| Base de datos        | PostgreSQL con Prisma 7 y `@prisma/adapter-pg` |
+| Autenticación        | Better Auth con plugin Admin                   |
+| Validación           | Zod y `react-hook-form`                        |
+| Internacionalización | `next-intl` 4                                  |
+| Pruebas              | Vitest, con pruebas unitarias y de integración |
+| QR                   | `qrcode`                                       |
+| Tablas               | TanStack Table                                 |
 
-Clone the repository using the following command:
+Notas de implementación:
 
-```bash
-git clone https://github.com/TailAdmin/free-nextjs-admin-dashboard.git
+- Las lecturas se resuelven en Server Components y las escrituras mediante Server Actions.
+- La sesión y el rol se verifican en el servidor. El middleware de `next-intl` no es el mecanismo de autorización.
+- Los route groups reales son `(portal)`, `(admin)` y `(full-width-pages)`. El handler de Better Auth vive en `src/app/api/auth/[...all]`.
+- La configuración de `next-intl` usa `localePrefix: "never"`, por lo que las URLs no llevan prefijo de idioma. El locale técnico configurado es `en` y la interfaz de CYM está redactada en español.
+- El cliente de Prisma se genera en `src/generated/prisma` y no se versiona.
+
+### Modelo de datos principal
+
+- `User`, `Session`, `Account` y `Verification`: autenticación y sesiones de Better Auth.
+- `Order`: datos del cliente, equipo, accesorios, condiciones, falla, estado, token de seguimiento y baja lógica.
+- `OrderTokenAudit`: historial de generación, revocación y regeneración de tokens.
+
+### Caminos y estados
+
+El modelo distingue dos tipos de orden:
+
+| Camino           | Secuencia de estados                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| Servicio técnico | `INGRESADO` → `EN_DIAGNOSTICO` → `EN_REPARACION` → `LISTO_PARA_ENTREGA` → `ENTREGADO`                   |
+| Garantía RMA     | `INGRESADO_GARANTIA` → `EVALUACION_GARANTIA` → `ENVIADO_A_STA` → `LISTO_ENTREGA_GARANTIA` → `ENTREGADO` |
+
+`ENTREGADO` es el estado terminal compartido. El avance actual es provisional: no modela todavía cotizaciones, pagos, resoluciones RMA, reingresos ni el resto de reglas de las fases 3 y 4 del proyecto.
+
+## Estructura del proyecto
+
+```text
+src/
+├── app/
+│   ├── [locale]/
+│   │   ├── (portal)/              # Lobby y seguimiento público
+│   │   ├── (admin)/               # Panel administrativo protegido
+│   │   └── (full-width-pages)/    # Login y páginas sin shell
+│   └── api/auth/[...all]/         # Handler de Better Auth
+├── components/
+│   ├── ui/                        # Primitivas de interfaz
+│   ├── portal/                    # Componentes del portal público
+│   └── main/                      # Órdenes y dashboard operativo
+├── lib/
+│   ├── auth-*.ts                  # Sesión, roles y acciones de auth
+│   ├── orders/                    # Dominio, tokens y consultas de órdenes
+│   └── demo/                      # Configuración del entorno demo
+├── messages/en.json               # Mensajes de la interfaz
+├── i18n/                          # Configuración de next-intl
+└── generated/prisma/              # Cliente Prisma generado (no versionado)
+
+prisma/
+├── schema.prisma
+├── migrations/
+├── seed.ts                        # Usuario administrador inicial
+└── seed-demo.ts                   # Usuarios y órdenes ficticias
+
+scripts/start-demo.mjs             # Arranque con la base demo
+docs/                              # Plan, progreso y guion de demostración
 ```
 
-> Windows Users: place the repository near the root of your drive if you face issues while cloning.
+El árbol conserva algunas vistas de demostración no utilizadas por el producto; sus rutas están redirigidas a `/admin` y no forman parte del flujo operativo.
 
-1. Install dependencies:
+## Requisitos previos
 
-   ```bash
+- Node.js **20.9.0 o superior**.
+- npm.
+- PostgreSQL local o Docker para levantar una instancia de desarrollo.
+- Git.
+
+## Instalación y configuración local
+
+1. Clona el repositorio:
+
+   ```powershell
+   git clone https://github.com/Yael123R/CYM-Nexus.git
+   Set-Location CYM-Nexus
+   ```
+
+2. Instala las dependencias:
+
+   ```powershell
    npm install
-   # or
-   yarn install
    ```
 
-   > Use `--legacy-peer-deps` flag if you face peer-dependency error during installation.
-
-2. Start the development server:
-
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
-
-## Base de datos (PostgreSQL + Prisma)
-
-El proyecto usa PostgreSQL y Prisma ORM 7. Antes de arrancar la app, configura la conexión:
-
-1. Copia el archivo de ejemplo (PowerShell):
+3. Crea tu archivo de entorno a partir del ejemplo:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-   Reemplaza `change_me` en `.env` por tu contraseña local o la que definas para el contenedor.
+   Completa los valores en `.env`. No versiones `.env` ni compartas sus secretos.
 
-2. Levanta PostgreSQL. Puedes usar el servicio local o el contenedor de desarrollo.
+4. Configura PostgreSQL.
 
-   **Opción A — PostgreSQL local** (servicio en `localhost:5432`):
+   **Opción A — PostgreSQL local:** usa una instancia disponible y define `DATABASE_URL` con la base de desarrollo.
 
-   ```powershell
-   Get-Service postgresql*
-   Start-Service postgresql-x64-18
-   ```
-
-   Deja `DATABASE_URL` apuntando a `localhost:5432` con tu contraseña local.
-
-   **Opción B — Docker Compose** (requiere Docker Desktop):
+   **Opción B — Docker Compose:**
 
    ```powershell
    docker compose up -d
    ```
 
-   El contenedor publica el puerto **5433** por defecto para no chocar con PostgreSQL nativo en 5432. Para que Prisma use el contenedor, cambia `DATABASE_URL` en `.env` a `postgresql://postgres:change_me@localhost:5433/cym_dev?schema=public`, usando la misma contraseña que `POSTGRES_PASSWORD` y el mismo puerto que `POSTGRES_PORT`.
+   El contenedor publica el puerto `5433` por defecto para no chocar con PostgreSQL nativo en `5432`. Si usas Docker, ajusta `DATABASE_URL` al puerto y credenciales del contenedor.
 
-   Si necesitas otro puerto:
-
-   ```powershell
-   $env:POSTGRES_PORT = "5434"
-   docker compose up -d
-   ```
-
-   En ese caso, actualiza también `DATABASE_URL` al puerto elegido.
-
-3. Genera el cliente y aplica las migraciones:
+5. Genera el cliente de Prisma y aplica las migraciones:
 
    ```powershell
    npm run db:generate
    npm run db:migrate
    ```
 
-   `prisma generate` no necesita una conexión activa; `db:migrate` y `db:studio` sí requieren `DATABASE_URL`. `npm run build` ejecuta `prisma generate` automáticamente mediante `prebuild`.
-
-4. Abre Prisma Studio:
+6. Define el administrador inicial en `.env` y ejecuta el seed:
 
    ```powershell
-   npm run db:studio
-   ```
-
-Variables disponibles en `.env` (ver `.env.example`): `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`.
-
-## Autenticación (Better Auth)
-
-El panel administrativo usa Better Auth con correo y contraseña. El registro público está deshabilitado: los usuarios se crean desde el seed o desde el servidor.
-
-1. Genera un secreto para Better Auth y agrégalo a `.env` (no lo confirmes en git):
-
-   ```powershell
-   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-   ```
-
-   ```dotenv
-   BETTER_AUTH_SECRET="<secreto-generado>"
-   BETTER_AUTH_URL="http://localhost:3000"
-   ```
-
-2. Define el administrador inicial en `.env`:
-
-   ```dotenv
-   SEED_ADMIN_NAME="Administrador CYM"
-   SEED_ADMIN_EMAIL="admin@cym.local"
-   SEED_ADMIN_PASSWORD="<contraseña-local>"
-   SEED_ADMIN_ROLE="superadmin"
-   ```
-
-   `SEED_ADMIN_ROLE` es opcional y usa `superadmin` por defecto. Los roles disponibles son `personal` y `superadmin`.
-
-3. Aplica la migración y ejecuta el seed:
-
-   ```powershell
-   npm run db:migrate
    npm run db:seed
    ```
 
-   El seed es idempotente: si el usuario ya existe, actualiza su rol. Se ejecuta con `tsx --conditions=react-server` para que `server-only` funcione fuera de Next.js.
+   El seed es idempotente: si el usuario ya existe, actualiza su rol. Para crear el administrador requiere `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`; `SEED_ADMIN_ROLE` es opcional y por defecto es `superadmin`.
 
-4. Inicia la app y abre `http://localhost:3000/admin/login`.
+7. Inicia la aplicación:
 
-## Components
+   ```powershell
+   npm run dev
+   ```
 
-TailAdmin is a pre-designed starting point for building a web-based dashboard using Next.js and Tailwind CSS. The template includes:
+   Abre `http://localhost:3000` para el portal público y `http://localhost:3000/admin/login` para el panel.
 
-- Sophisticated and accessible sidebar
-- Data visualization components
-- Profile management and custom 404 page
-- Tables and Charts(Line and Bar)
-- Authentication forms and input elements
-- Alerts, Dropdowns, Modals, Buttons and more
-- Can't forget Dark Mode 🕶️
+### QR desde un teléfono
 
-All components are built with React and styled using Tailwind CSS for easy customization.
+Para que el QR funcione desde otro dispositivo, `APP_BASE_URL` debe apuntar a una URL accesible desde la red local, por ejemplo la IP del equipo y el puerto real de la instancia. `localhost` no funciona desde un teléfono.
 
-## Feature Comparison
+Si cambias la IP o el puerto, reinicia la aplicación y vuelve a copiar o imprimir el enlace/QR. Los códigos emitidos con una URL anterior no sirven fuera de esa configuración.
 
-### Free Version
+## Variables de entorno
 
-- 1 Unique Dashboard
-- 30+ dashboard components
-- 50+ UI elements
-- Basic Figma design files
-- Community support
+Copia `.env.example` como base. No incluyas valores reales en este README ni en el repositorio.
 
-### Pro Version
+### Aplicación y base de datos
 
-- 7 Unique Dashboards: Ecommerce, Analytics, Marketing, CRM, Stocks, SaaS, Logistics, AI, Sales, Finance (more coming soon)
-- 500+ dashboard components and UI elements
-- Complete Figma design file
-- Email support
+| Variable                        | Propósito                                                                                                                           |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                  | Cadena de conexión PostgreSQL usada por la aplicación y los comandos de Prisma.                                                     |
+| `DATABASE_URL_TEST`             | Base exclusiva para pruebas de integración. Se configura en `.env.test`, debe terminar en `_test` y ser distinta de `DATABASE_URL`. |
+| `BETTER_AUTH_SECRET`            | Secreto de firma de Better Auth. Es obligatorio para iniciar la autenticación.                                                      |
+| `BETTER_AUTH_URL`               | URL canónica de Better Auth. Si no se define, la aplicación usa `APP_BASE_URL`.                                                     |
+| `APP_BASE_URL`                  | URL pública base para construir los enlaces y QR de seguimiento. Debe ser accesible desde el dispositivo del cliente.               |
+| `TRACKING_TOKEN_ENCRYPTION_KEY` | Clave base64 de 32 bytes para cifrar y recuperar los tokens de seguimiento. Es necesaria para crear, regenerar y recuperar enlaces. |
 
-To learn more about pro version features and pricing, visit our [pricing page](https://tailadmin.com/pricing).
+Genera los secretos con un generador criptográfico. Para la clave de cifrado, el valor debe decodificar exactamente a 32 bytes.
 
-## Changelog
+### Seed del administrador
 
-### Version 2.5.2 - [November 17, 2026]
+| Variable              | Propósito                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `SEED_ADMIN_NAME`     | Nombre del administrador inicial. Tiene valor por defecto.                             |
+| `SEED_ADMIN_EMAIL`    | Correo del administrador inicial. Obligatorio para el seed.                            |
+| `SEED_ADMIN_PASSWORD` | Contraseña del administrador inicial. Obligatoria y de al menos 8 caracteres.          |
+| `SEED_ADMIN_ROLE`     | Rol inicial. Valores permitidos: `personal` o `superadmin`. Por defecto: `superadmin`. |
 
-- Added shared `useVectorMapTheme` hook and refactored `VectorMap` for theme-aware (light/dark) regions, markers, and tooltips.
-- Improved RTL support for sliders, progress bars, buttons, alerts, charts, and dropdowns.
-- Updated Alert, Button Group, Dropdown, and Progress Bar components.
-- Fixed noted style and responsiveness issues.
+### Demo
 
-### Version 2.5.1 - [November 10, 2026]
+| Variable                   | Propósito                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `DEMO_SEED_ENABLED`        | Debe ser `true` para habilitar la configuración y el seed demo.                     |
+| `DEMO_SEED_DATABASE_URL`   | URL de la base demo. El nombre de la base debe ser exactamente `cym_demo`.          |
+| `DEMO_SUPERADMIN_NAME`     | Nombre del superadministrador demo. Tiene valor por defecto.                        |
+| `DEMO_SUPERADMIN_EMAIL`    | Correo del superadministrador demo. Obligatorio.                                    |
+| `DEMO_SUPERADMIN_PASSWORD` | Contraseña del superadministrador demo. Obligatoria y de al menos 12 caracteres.    |
+| `DEMO_PERSONAL_NAME`       | Nombre del usuario de personal demo. Tiene valor por defecto.                       |
+| `DEMO_PERSONAL_EMAIL`      | Correo del usuario de personal demo. Obligatorio y distinto del superadministrador. |
+| `DEMO_PERSONAL_PASSWORD`   | Contraseña del usuario de personal demo. Obligatoria y de al menos 12 caracteres.   |
 
-- Updated `next`, `react`, and `react-dom` version addressing GHSA-xqc2-xf4c-x3h3.
-- Updated dependencies
+### Docker Compose
 
-### Version 2.5.0 - [October 29, 2026]
+| Variable            | Propósito                                                |
+| ------------------- | -------------------------------------------------------- |
+| `POSTGRES_USER`     | Usuario del contenedor PostgreSQL.                       |
+| `POSTGRES_PASSWORD` | Contraseña del contenedor PostgreSQL.                    |
+| `POSTGRES_DB`       | Nombre de la base creada por el contenedor.              |
+| `POSTGRES_PORT`     | Puerto publicado por el contenedor. Por defecto: `5433`. |
 
-- Migrated UI primitives to `@base-ui/react` for fully accessible components.
-- Integrated `@tanstack/react-table` v9 for robust table interaction and filtering.
-- Replaced legacy `@react-jvectormap` and overrides with lightweight `jsvectormap`.
-- Integrated `react-hook-form` with `zod` schema validation across form elements.
-- Decreased custom CSS variables and streamlined Tailwind CSS color tokens.
-- Added micro-animations using `tw-animate-css`.
-- Converted all raw SVG icons to tree-shakeable TSX React components in `src/icons/`.
-- Modernized layout architecture with accessible `SidebarProvider` and `SidebarInset`.
+## Comandos disponibles
 
-### Version 2.4.0 - [September 13, 2026]
+### Desarrollo y producción
 
-- Added Internationalization (Multi Language) support.
-- Updated complete template styles to support RTL.
-- Added Yearly View into calendar page.
-- Updated `maplibre-gl` implementation with `react-map-gl`.
-- Added new requested components and fixed noted accessibility issues.
-- Updated project structure and component compositions for easy adaption.
-- Added AGENTS.md to easily work with AI Agents.
-- Updated all the packages and libraries to the latest versions. Also removed unused packages.
+| Comando              | Descripción                                                             |
+| -------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`        | Inicia Next.js en modo desarrollo.                                      |
+| `npm run dev:demo`   | Inicia desarrollo usando la configuración de demo y la base `cym_demo`. |
+| `npm run build`      | Compila la aplicación; `prebuild` ejecuta `prisma generate`.            |
+| `npm run start`      | Inicia la aplicación compilada.                                         |
+| `npm run start:demo` | Inicia la aplicación compilada con la base demo.                        |
+| `npm run lint`       | Ejecuta ESLint.                                                         |
 
-### Version 2.3.1 - [May 23, 2026]
+### Pruebas y TypeScript
 
-- Added AI Settings page to configure models, keys, and token limits.
-- Added Maps page with MapLibre GL, Leaflet, and iframe styles.
-- Added Vector Maps page powered by AmCharts 5 geodata (World & USA).
-- Added Radar Charts page with 3 unique formats.
-- Added Radial Progress Charts page featuring 4 custom layout templates.
-- Introduced new Bar Charts Five & Six and Pie Charts Four & Five.
+| Comando                    | Descripción                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm test`                 | Ejecuta las pruebas unitarias con Vitest.                                                                    |
+| `npm run test:unit`        | Alias de las pruebas unitarias.                                                                              |
+| `npm run test:integration` | Aplica migraciones a la base de pruebas y ejecuta las pruebas de integración en serie. Requiere `.env.test`. |
+| `npx tsc --noEmit`         | Verifica TypeScript sin generar archivos. No hay un script npm dedicado.                                     |
 
-### Version 2.3.0 - [April 28, 2026]
+### Prisma y base de datos
 
-- **New Feature**: Added **AI Dashboard** with token usage and revenue tracking.
-- **New Feature**: Added **Sales Dashboard** with retention and multi-channel analytics.
-- **New Feature**: Added **Finance Dashboard** with cashflow and balance management.
-- **New Feature**: Introduced **6 New Layout variations** for improved UI flexibility.
-- **Enhancement**: Integrated **Advanced Data Visualization** with 7+ new chart types.
+| Comando                   | Descripción                                                                 |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `npm run db:generate`     | Genera el cliente de Prisma.                                                |
+| `npm run db:migrate`      | Aplica migraciones en desarrollo con `prisma migrate dev`.                  |
+| `npm run db:seed`         | Crea o actualiza el administrador inicial.                                  |
+| `npm run db:studio`       | Abre Prisma Studio.                                                         |
+| `npm run db:test:migrate` | Aplica migraciones a la base de pruebas.                                    |
+| `npm run db:demo:migrate` | Aplica migraciones a la base demo. Requiere la configuración demo completa. |
+| `npm run db:seed:demo`    | Crea o verifica usuarios y órdenes ficticias en `cym_demo`.                 |
 
-### Version 2.2.3 - [March 15, 2026]
+## Roles y acceso
 
-- update ESLint configuration and dependencies; upgrade Next.js to version 16.1.6
+El registro público está deshabilitado. Los usuarios se crean mediante el seed o desde el servidor.
 
-### Version 2.2.2 - [December 30, 2025]
+| Rol          | Acceso                                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `personal`   | Dashboard, listado, detalle, comprobante, alta de órdenes, avance de estado y gestión del enlace de seguimiento. |
+| `superadmin` | Todo lo anterior más la baja lógica de órdenes.                                                                  |
 
-- Fixed date picker positioning and functionality in Statistics Chart.
+No existe todavía una interfaz para crear usuarios, asignar roles, desactivar cuentas o invalidar sesiones. La autorización se valida en el servidor mediante la sesión y el rol vigente en la base de datos.
 
-### Version 2.1.0 - [November 15, 2025]
+## Flujo de seguimiento público
 
-- Updated to Next.js 16.x
-- Fixed all reported minor bugs
+1. El personal registra una orden y el sistema genera un token aleatorio de 32 bytes.
+2. Se guarda el hash SHA-256 del token para la consulta pública y una copia cifrada para recuperación interna.
+3. El comprobante muestra un QR y un enlace con el formato `APP_BASE_URL/s/<token>`.
+4. El cliente abre el enlace o escanea el QR. El servidor busca la orden por el hash y comprueba que el token esté activo.
+5. El portal muestra solo la información autorizada de la orden.
+6. Desde el detalle administrativo se puede copiar el enlace, revocarlo o regenerarlo.
+7. Si el token es inválido, inexistente, revocado o pertenece a una orden eliminada, el portal devuelve el mismo mensaje genérico.
 
-### Version 2.0.2 - [March 25, 2025]
+El QR se genera en el navegador a partir de la URL de seguimiento. No hay envío automático de mensajes por WhatsApp; el portal solo ofrece el canal de contacto configurado.
 
-- Upgraded to Next.js 16.x for [CVE-2025-29927](https://nextjs.org/blog/cve-2025-29927) concerns
-- Included overrides vectormap for packages to prevent peer dependency errors during installation.
-- Migrated from react-flatpickr to flatpickr package for React 19 support
+## Producción y demo
 
-### Version 2.0.1 - [February 27, 2025]
+| Aspecto       | Producción                               | Demo                                      |
+| ------------- | ---------------------------------------- | ----------------------------------------- |
+| URL           | https://cym-nexus.vercel.app             | https://cym-nexus-demo.vercel.app         |
+| Código        | El mismo repositorio                     | El mismo repositorio                      |
+| Base de datos | Base operativa configurada en el entorno | `cym_demo`, aislada                       |
+| Datos         | Datos operativos                         | Datos ficticios creados por el seed demo  |
+| Arranque      | `npm run build` y `npm run start`        | `npm run dev:demo` o `npm run start:demo` |
+| Migraciones   | Flujo de Prisma del entorno              | `npm run db:demo:migrate`                 |
+| Seed          | `npm run db:seed`                        | `npm run db:seed:demo`                    |
 
-#### Update Overview
+La demo está diseñada para presentaciones y pruebas. El seed demo:
 
-- Upgraded to Tailwind CSS v4 for better performance and efficiency.
-- Updated class usage to match the latest syntax and features.
-- Replaced deprecated class and optimized styles.
+- Exige `DEMO_SEED_ENABLED=true`.
+- Solo acepta una base llamada `cym_demo`.
+- Se bloquea cuando `NODE_ENV=production`.
+- Es idempotente: no duplica usuarios ni órdenes.
+- No debe ejecutarse contra la base de desarrollo ni contra producción.
 
-#### Next Steps
+Las credenciales de demo y producción deben permanecer en los archivos de entorno o en el gestor de secretos correspondiente. No se incluyen en este README.
 
-- Run npm install or yarn install to update dependencies.
-- Check for any style changes or compatibility issues.
-- Refer to the Tailwind CSS v4 [Migration Guide](https://tailwindcss.com/docs/upgrade-guide) on this release. if needed.
-- This update keeps the project up to date with the latest Tailwind improvements. 🚀
+## Despliegue
 
-### v2.0.0 (February 2025)
+- Ejecuta `npm run build` para compilar. El script `prebuild` genera el cliente de Prisma.
+- Configura en la plataforma las variables de aplicación y base de datos indicadas arriba.
+- Usa una URL pública HTTPS en `APP_BASE_URL` y `BETTER_AUTH_URL`.
+- Aplica las migraciones de Prisma antes de arrancar una versión nueva.
+- No ejecutes el seed demo en producción.
+- El repositorio no versiona `vercel.json`, workflows de CI/CD ni credenciales de la plataforma. La configuración de despliegue vive fuera del repositorio.
 
-A major update focused on Next.js 16 implementation and comprehensive redesign.
+## Verificación recomendada
 
-#### Major Improvements
+Antes de integrar cambios:
 
-- Complete redesign using Next.js 16 App Router and React Server Components
-- Enhanced user interface with Next.js-optimized components
-- Improved responsiveness and accessibility
-- New features including collapsible sidebar, chat screens, and calendar
-- Redesigned authentication using Next.js App Router and server actions
-- Updated data visualization using ApexCharts for React
+```powershell
+npm test
+npm run test:integration
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-#### Breaking Changes
+Las pruebas de integración requieren una base de pruebas dedicada y el archivo `.env.test` configurado. El build no aplica migraciones; solo genera el cliente de Prisma y compila la aplicación.
 
-- Migrated from Next.js 14 to Next.js 16
-- Chart components now use ApexCharts for React
-- Authentication flow updated to use Server Actions and middleware
+## Alcance actual y límites
 
-[Read more](https://tailadmin.com/docs/update-logs/nextjs) on this release.
+Implementado:
 
-### v1.3.4 (July 01, 2024)
+- Portal público con lobby y seguimiento por token/QR.
+- Panel administrativo con login, dashboard, listado, detalle, alta, comprobante y avance de estados.
+- Dos caminos de orden: servicio técnico y garantía RMA.
+- Ciclo de vida del token con hash, cifrado, revocación, regeneración y auditoría.
+- Baja lógica exclusiva para `superadmin`.
+- Seed de administrador y seed de demostración aislado.
 
-- Fixed JSvectormap rendering issues
+Todavía no implementado o no modelado:
 
-### v1.3.3 (June 20, 2024)
+- Gestión de usuarios y roles desde la interfaz.
+- Rate limiting específico para `/s/[token]`.
+- Cotizaciones, pagos, caja, liquidaciones y comprobantes fiscales.
+- Reglas completas de las fases 3 y 4 (diagnóstico, reparación, resoluciones RMA, nota de crédito y reingresos).
+- Notificaciones automáticas por WhatsApp.
+- Perfil de usuario y centro de alertas como funcionalidades del producto.
+- Multilenguaje: la configuración técnica solo tiene el locale `en`; la interfaz CYM está en español.
+- Consulta pública por correlativo, DNI/RUC o nombre. El acceso es exclusivamente por token.
 
-- Fixed build error related to Loader component
+## Documentación interna
 
-### v1.3.2 (June 19, 2024)
+- [Plan del proyecto](./docs/plan.md)
+- [Progreso y decisiones](./docs/progress.md)
+- [Guion de demostración](./docs/demo-script.md)
 
-- Added ClickOutside component for dropdown menus
-- Refactored sidebar components
-- Updated Jsvectormap package
+## Licencia
 
-### v1.3.1 (Feb 12, 2024)
-
-- Fixed layout naming consistency
-- Updated styles
-
-### v1.3.0 (Feb 05, 2024)
-
-- Upgraded to Next.js 14
-- Added Flatpickr integration
-- Improved form elements
-- Enhanced multiselect functionality
-- Added default layout component
-
-## License
-
-TailAdmin Next.js Free Version is released under the MIT License.
-
-## Support
-
-If you find this project helpful, please consider giving it a star on GitHub. Your support helps us continue developing and maintaining this template.
+Consulta el archivo [`LICENSE`](./LICENSE) del repositorio para los términos aplicables.
